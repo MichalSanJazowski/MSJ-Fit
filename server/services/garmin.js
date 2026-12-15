@@ -237,11 +237,16 @@ export async function syncUser(db, userId, { days = 14, today }) {
       await db.query(
         `INSERT INTO daily_activity (user_id, day, steps, step_goal, active_kcal, resting_kcal, distance_m, resting_hr, intensity_min, stress_avg, body_battery, floors, source)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'garmin')
-         ON CONFLICT (user_id, day) DO UPDATE SET steps = EXCLUDED.steps, step_goal = COALESCE(EXCLUDED.step_goal, daily_activity.step_goal),
-           active_kcal = EXCLUDED.active_kcal, resting_kcal = EXCLUDED.resting_kcal, distance_m = EXCLUDED.distance_m,
-           resting_hr = EXCLUDED.resting_hr, intensity_min = EXCLUDED.intensity_min, stress_avg = EXCLUDED.stress_avg,
-           body_battery = EXCLUDED.body_battery, floors = EXCLUDED.floors, updated_at = now()
-         WHERE daily_activity.source = 'garmin'`,
+         ON CONFLICT (user_id, day) DO UPDATE SET
+           -- Pomiar z zegarka ma pierwszeństwo przed ręcznym wpisem; ręczne kroki zostają tylko, gdy Garmin ich nie zwrócił.
+           steps = COALESCE(EXCLUDED.steps, daily_activity.steps),
+           source = CASE WHEN EXCLUDED.steps IS NOT NULL THEN 'garmin' ELSE daily_activity.source END,
+           step_goal = COALESCE(EXCLUDED.step_goal, daily_activity.step_goal),
+           active_kcal = COALESCE(EXCLUDED.active_kcal, daily_activity.active_kcal), resting_kcal = COALESCE(EXCLUDED.resting_kcal, daily_activity.resting_kcal),
+           distance_m = COALESCE(EXCLUDED.distance_m, daily_activity.distance_m), resting_hr = COALESCE(EXCLUDED.resting_hr, daily_activity.resting_hr),
+           intensity_min = COALESCE(EXCLUDED.intensity_min, daily_activity.intensity_min), stress_avg = COALESCE(EXCLUDED.stress_avg, daily_activity.stress_avg),
+           body_battery = COALESCE(EXCLUDED.body_battery, daily_activity.body_battery), floors = COALESCE(EXCLUDED.floors, daily_activity.floors),
+           updated_at = now()`,
         [userId, d.day, int(d.steps), int(d.stepGoal), d.activeKcal, d.restingKcal, d.distanceM, int(d.restingHr), int(d.intensityMin), int(d.stressAvg), int(d.bodyBattery), int(d.floors)]);
       result.days++;
     }

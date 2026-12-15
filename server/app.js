@@ -14,6 +14,7 @@ import productsRoutes from './routes/products.js';
 import statsRoutes from './routes/stats.js';
 import accountRoutes from './routes/account.js';
 import activitiesRoutes from './routes/activities.js';
+import achievementsRoutes from './routes/achievements.js';
 
 export function createApp() {
   const app = express();
@@ -35,7 +36,7 @@ export function createApp() {
   api.use(csrf);
   api.use(loadSession);
   api.use('/auth', authRoutes);
-  for (const r of [meRoutes, onboardingRoutes, goalsRoutes, weightsRoutes, diaryRoutes, productsRoutes, statsRoutes, accountRoutes, activitiesRoutes]) {
+  for (const r of [meRoutes, onboardingRoutes, goalsRoutes, weightsRoutes, diaryRoutes, productsRoutes, statsRoutes, accountRoutes, activitiesRoutes, achievementsRoutes]) {
     api.use(r);
   }
   api.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Nie znaleziono' } }));

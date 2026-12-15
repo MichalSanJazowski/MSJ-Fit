@@ -21,8 +21,8 @@ export async function getGoalForDate(db, userId, date) {
     'SELECT * FROM goals WHERE user_id = $1 ORDER BY valid_from ASC, id ASC LIMIT 1', [userId])).rows[0] || null;
 }
 
-function planFor(profile, weightKg, goalLike, today) {
-  return computePlan({
+function planFor(profile, weightKg, goalLike, today, { manualMacros = true } = {}) {
+  const plan = computePlan({
     sex: profile.sex,
     birthDate: profile.birth_date,
     heightCm: profile.height_cm,
@@ -34,6 +34,10 @@ function planFor(profile, weightKg, goalLike, today) {
     paceKgWeek: goalLike.paceKgWeek,
     today,
   });
+  // makro ustawione ręcznie przez użytkownika zastępują wyliczone (kalorie zostają z planu)
+  const m = manualMacros ? profile.macro_override : null;
+  if (m) return { ...plan, proteinG: m.proteinG, carbsG: m.carbsG, fatG: m.fatG, macroManual: true, autoMacros: { proteinG: plan.proteinG, carbsG: plan.carbsG, fatG: plan.fatG } };
+  return { ...plan, macroManual: false };
 }
 
 /** Podgląd wyliczeń bez zapisu. */
@@ -46,7 +50,7 @@ export async function previewPlan(db, userId, today, overrides = {}) {
     targetWeightKg: overrides.targetWeightKg ?? cur?.target_weight_kg,
     paceKgWeek: overrides.paceKgWeek ?? cur?.pace_kg_week,
   };
-  return planFor(profile, overrides.weightKg ?? w.weight_kg, goalLike, today);
+  return planFor(profile, overrides.weightKg ?? w.weight_kg, goalLike, today, { manualMacros: false });
 }
 
 const same = (g, plan) =>

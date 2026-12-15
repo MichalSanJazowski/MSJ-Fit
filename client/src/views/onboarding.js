@@ -6,6 +6,7 @@ import { go } from '../router.js';
 import { goalForm } from '../ui/goal-form.js';
 import { ACTIVITY, BODY, DISCLAIMER, SEX } from '../lib/labels.js';
 import { GENRES } from '../music/genres.js';
+import { player } from '../music/player.js';
 import { fmt, fmtDate } from '../lib/format.js';
 import { addDays, todayStr, getTimeZone } from '../lib/dates.js';
 import { ageFromBirthDate, computePlan } from '@shared/nutrition-calc.js';
@@ -18,7 +19,8 @@ const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {};
 
 export default function onboarding() {
   const saved = load();
-  const st = { step: saved.step || 1, d: saved.d || { musicGenre: undefined, healthConsent: false } };
+  // muzyka domyślnie włączona (gatunek Pop); „Nie chcę słuchać muzyki” to świadomy wybór użytkownika
+  const st = { step: saved.step || 1, d: saved.d || { musicGenre: 'pop', healthConsent: false } };
   const save = () => sessionStorage.setItem(KEY, JSON.stringify(st));
   const root = el('', 'div', 'wizard');
   let gf = null; // formularz celu (krok 5)
@@ -129,6 +131,8 @@ export default function onboarding() {
       await api.put('/onboarding', payload);
       sessionStorage.removeItem(KEY);
       store.setMe(await api.get('/me'));
+      // muzyka startuje od razu po rejestracji (kliknięcie „Zakończ” to gest użytkownika), chyba że wybrano „Nie chcę słuchać muzyki”
+      if (d.musicGenre) player.setGenre(d.musicGenre, { autoplay: true }).catch(() => {});
       go('/', { replace: true });
     } catch (e) {
       const msg = e instanceof ApiError ? (Object.values(e.fields || {})[0] || e.message) : 'Nie udało się zapisać. Spróbuj ponownie.';

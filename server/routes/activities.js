@@ -9,6 +9,7 @@ import { dateStr } from './schemas.js';
 import { getProfile } from '../services/goals.js';
 import { ACTIVITY_KEYS, STEP_GOAL, estimateKcal } from '../../shared/activity.js';
 import { addDays } from '../../shared/nutrition-calc.js';
+import { syncAwards } from '../services/awards.js';
 import { exchangeToken, getConnection, saveConnection, syncUser } from '../services/garmin.js';
 
 const router = Router();
@@ -34,6 +35,12 @@ const activityBody = z.object({
 async function latestWeight(userId) {
   const { rows } = await query('SELECT weight_kg FROM weight_logs WHERE user_id = $1 ORDER BY log_date DESC LIMIT 1', [userId]);
   return rows[0]?.weight_kg ?? 70;
+}
+
+/** Odznaki wynikają z aktywności — po każdej zmianie przeliczamy je od razu (usunięta aktywność = usunięte odznaki). */
+async function refreshAwards(userId) {
+  const profile = await getProfile({ query }, userId);
+  await syncAwards({ query }, userId, { birthDate: profile.birth_date ? String(profile.birth_date).slice(0, 10) : undefined, today: todayIn(profile.timezone) });
 }
 
 router.get('/activities', async (req, res) => {
@@ -67,12 +74,14 @@ router.patch('/activities/:id', async (req, res) => {
       WHERE id = $1 AND user_id = $2 RETURNING *`,
     [cur.id, req.user.id, b.date ?? cur.activity_date, type, (b.name ?? cur.name) || 'Aktywność', durationS,
       b.distanceKm !== undefined ? (b.distanceKm == null ? null : b.distanceKm * 1000) : cur.distance_m, kcal, b.avgHr !== undefined ? b.avgHr : cur.avg_hr]);
+  await refreshAwards(req.user.id);
   res.json({ activity: activityDto(rows[0]) });
 });
 
 router.delete('/activities/:id', async (req, res) => {
   const { rowCount } = await query("DELETE FROM activities WHERE id = $1 AND user_id = $2 AND source = 'manual'", [req.params.id, req.user.id]);
   if (!rowCount) throw notFound('Nie znaleziono aktywności (albo pochodzi z Garmina)');
+  await refreshAwards(req.user.id); // odznaki zdobyte za tę aktywność znikają razem z nią
   res.json({ ok: true });
 });
 
@@ -92,12 +101,13 @@ router.get('/activity/overview', async (req, res) => {
   const q = z.object({ date: dateStr.optional(), days: z.coerce.number().int().min(1).max(60).default(7) }).parse(req.query);
   const end = q.date ?? todayIn(profile.timezone);
   const start = addDays(end, -q.days + 1);
-  const [daily, acts, recent, conn] = await Promise.all([
+  const [daily, acts, recent, conn, dayList] = await Promise.all([
     query('SELECT * FROM daily_activity WHERE user_id = $1 AND day BETWEEN $2 AND $3', [req.user.id, start, end]),
     query(`SELECT activity_date, count(*)::int AS n, sum(duration_s)::int AS dur, sum(calories_kcal)::float AS kcal, sum(distance_m)::float AS dist
              FROM activities WHERE user_id = $1 AND activity_date BETWEEN $2 AND $3 GROUP BY activity_date`, [req.user.id, start, end]),
     query('SELECT * FROM activities WHERE user_id = $1 AND activity_date <= $2 ORDER BY activity_date DESC, started_at DESC NULLS LAST, id DESC LIMIT 8', [req.user.id, end]),
     getConnection({ query }, req.user.id),
+    query('SELECT * FROM activities WHERE user_id = $1 AND activity_date = $2 ORDER BY started_at DESC NULLS LAST, id DESC', [req.user.id, end]),
   ]);
   const dMap = new Map(daily.rows.map((r) => [r.day, r]));
   const aMap = new Map(acts.rows.map((r) => [r.activity_date, r]));
@@ -129,7 +139,7 @@ router.get('/activity/overview', async (req, res) => {
   const vo2 = vo2Rows.at(-1)?.vo2max ?? null;
   const vo2Series = vo2Rows.map((r) => ({ date: r.day, value: Number(r.vo2max) }));
   res.json({
-    date: end, stepGoal: goalDay?.stepGoal ?? STEP_GOAL, vo2max: vo2 == null ? null : Number(vo2), vo2Series, days, today: days.at(-1), recent: recent.rows.map(activityDto),
+    date: end, stepGoal: goalDay?.stepGoal ?? STEP_GOAL, vo2max: vo2 == null ? null : Number(vo2), vo2Series, days, today: days.at(-1), recent: recent.rows.map(activityDto), dayActivities: dayList.rows.map(activityDto),
     garmin: { connected: Boolean(conn), lastSyncAt: conn?.last_sync_at ?? null, lastError: conn?.last_error ?? null },
   });
 });

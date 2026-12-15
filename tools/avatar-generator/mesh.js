@@ -98,8 +98,8 @@ export async function buildBody({ sex, muscle, weight }) {
 /** Parametry budowy → muscle/weight (skala MakeHuman). */
 // Wartości poza 0–1 wyolbrzymiają morf (targety są liniowe) — dzięki temu różnice między budowami są czytelne w małej ramce.
 export const BODY_TYPES = {
-  slim: { muscle: 0.3, weight: -0.25 },      // ektomorfik: szczupły, długie kończyny
+  slim: { muscle: 0.3, weight: -0.2 },      // ektomorfik: szczupły, długie kończyny
   average: { muscle: 0.62, weight: 0.45 },   // sportowa „zwykła” sylwetka
-  athletic: { muscle: 1.6, weight: 0.35 },   // mezomorfik: szerokie barki, wyraźna muskulatura
-  heavy: { muscle: 0.35, weight: 1.6 },      // endomorfik: nadwaga
+  athletic: { muscle: 1.0, weight: 0.38 },   // mezomorfik: szerokie barki, wyraźna muskulatura
+  heavy: { muscle: 0.35, weight: 1.4 },      // endomorfik: nadwaga
 };

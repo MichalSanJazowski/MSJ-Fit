@@ -24,6 +24,7 @@ router.get('/account/export', async (req, res) => {
     favorites: await one('SELECT product_id FROM favorites WHERE user_id = $1'),
     customProducts: await one('SELECT * FROM products WHERE created_by = $1'),
     activities: await one('SELECT source, external_id, activity_date, started_at, type, name, duration_s, distance_m, calories_kcal, avg_hr, max_hr, elevation_gain_m, steps, avg_speed_ms, aerobic_te FROM activities WHERE user_id = $1 ORDER BY activity_date, id'),
+    awards: await one('SELECT award_key, earned_on, stars, data FROM user_awards WHERE user_id = $1 ORDER BY earned_on'),
     dailyActivity: await one('SELECT day, steps, step_goal, active_kcal, resting_kcal, distance_m, resting_hr, intensity_min, stress_avg, body_battery, floors, vo2max, source FROM daily_activity WHERE user_id = $1 ORDER BY day'),
     garmin: (await one('SELECT key_expires_at, last_sync_at, created_at FROM garmin_connections WHERE user_id = $1'))[0] ?? null, // bez klucza API
     productReports: await one('SELECT product_id, message, created_at FROM product_reports WHERE user_id = $1'),

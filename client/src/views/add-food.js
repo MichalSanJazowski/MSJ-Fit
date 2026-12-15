@@ -7,6 +7,7 @@ import { fmt } from '../lib/format.js';
 import { mealForNow } from '../lib/dates.js';
 import { mealOptions } from '../ui/meal-select.js';
 import { openProductSheet, openProductForm } from './product.js';
+import { foodThumb, placeholder } from '../lib/food-icon.js';
 
 const TABS = [['recent', 'Ostatnie', '/products/recent'], ['favorites', 'Ulubione', '/favorites'], ['mine', 'Moje produkty', '/products/mine']];
 
@@ -33,10 +34,18 @@ export default function addFood(ctx) {
 
   const resultsEl = $('#a-results', root);
   const row = (p) => html`<button class="product-row" data-id="${p.id}">
-    ${p.imageUrl && p.imageUrl.startsWith('https://') ? html`<img class="thumb" src="${p.imageUrl}" alt="" loading="lazy" referrerpolicy="no-referrer">` : html`<span class="thumb"></span>`}
+    ${foodThumb(p)}
     <span class="grow" style="flex:1;min-width:0"><span class="ellipsis" style="display:block;font-weight:600">${p.name}</span>
       <span class="muted tiny ellipsis" style="display:block">${p.brand || ''}${p.verified ? html` <span class="verified">✓ zweryfikowany</span>` : ''}</span></span>
     <span class="num" style="text-align:right"><b>${fmt.int(p.kcal)}</b><span class="tiny muted"> kcal/100 ${p.unit || 'g'}</span></span></button>`;
+
+  // zdjęcie, które się nie załaduje (martwy link, brak sieci), zamieniamy na ikonę zamiast pustego pola
+  resultsEl.addEventListener('error', (e) => {
+    const img = e.target;
+    if (!img.matches?.('img.thumb')) return;
+    const p = list.find((x) => String(x.id) === img.closest('[data-id]')?.dataset.id);
+    if (p) img.outerHTML = placeholder(p).toString();
+  }, true);
 
   const show = (products, emptyMsg) => {
     list = products;

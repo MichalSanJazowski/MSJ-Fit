@@ -13,6 +13,8 @@ import { weekStart } from '../lib/dates.js';
 import { installBanner } from '../lib/install.js';
 import { activityPanel } from '../ui/activity-panel.js';
 import { openBodyPicker } from '../ui/body-picker.js';
+import { achievementsCard } from '../ui/achievements.js';
+import { dayActivitiesCard } from '../ui/day-activities.js';
 import '../components/msj-avatar.js';
 import '../components/msj-kcal-ring.js';
 import '../components/msj-macro-bars.js';
@@ -44,13 +46,21 @@ export default function home() {
         <div class="card only-wide"><div class="card-title"><span>Ostatnie 7 dni</span><a class="small" href="/stats">Statystyki</a></div><div id="mini-week"></div></div>
       </div>
       <div class="stack" id="activity-slot"></div>
+      <div class="stack" id="fitness-slot"></div>
     </div>
     <p class="disclaimer only-narrow">${DISCLAIMER}</p>`.toString();
 
   const sw = dateSwitch(store.selectedDate, (d) => store.setDate(d));
   $('#date-slot', root).append(sw);
+  const achievements = achievementsCard();
+  const dayActs = dayActivitiesCard();
   const activity = activityPanel();
-  $('#activity-slot', root).append(activity.el);
+  $('#activity-slot', root).append(achievements.el, dayActs.el, activity.el);
+  // bardzo szerokie ekrany: VO₂max i ostatnie treningi w czwartej kolumnie; węższe: pod panelem aktywności
+  const wideMq = window.matchMedia('(min-width: 1600px)');
+  const placeFitness = () => (wideMq.matches ? $('#fitness-slot', root) : $('#activity-slot', root)).append(activity.fitnessEl);
+  placeFitness();
+  wideMq.addEventListener('change', placeFitness);
   const ib = installBanner();
   if (ib) root.prepend(ib);
   let day = null;
@@ -117,5 +127,5 @@ export default function home() {
 
   load();
   loadWeek();
-  return { el: root, destroy() { alive = false; activity.destroy(); offs.forEach((f) => f()); offlineEvents.removeEventListener('synced', onSynced); window.removeEventListener('msj:diary-changed', onSynced); } };
+  return { el: root, destroy() { alive = false; wideMq.removeEventListener('change', placeFitness); activity.destroy(); dayActs.destroy(); achievements.destroy(); offs.forEach((f) => f()); offlineEvents.removeEventListener('synced', onSynced); window.removeEventListener('msj:diary-changed', onSynced); } };
 }

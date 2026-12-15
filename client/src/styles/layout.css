@@ -54,6 +54,7 @@ body.bare .view { padding-top: calc(24px + var(--safe-top)); padding-bottom: 32p
   .topbar { left: var(--sidebar-w); padding-left: 16px; }
   .view { margin: 0; padding: calc(var(--topbar-h) + 24px) 32px 40px calc(var(--sidebar-w) + 32px); max-width: none; }
   .view > .page { max-width: 760px; margin: 0 auto; }
+  .view.wide { max-width: none; }
   .view.wide > .page { max-width: 1100px; }
   body.bare .view { margin: 0 auto; padding: 40px 16px; max-width: 560px; }
 }
@@ -67,6 +68,12 @@ body.bare .view { padding-top: calc(24px + var(--safe-top)); padding-bottom: 32p
 /* Start: 2 kolumny (≥900 px) → 3 kolumny z panelem aktywności po prawej (≥1380 px) */
 @media (min-width: 900px) { .cols.three { grid-template-columns: minmax(300px, 380px) 1fr; align-items: start; } .cols.three > #activity-slot { grid-column: 1; } }
 @media (min-width: 1380px) { .cols.three { grid-template-columns: minmax(300px, 380px) minmax(360px, 1fr) minmax(320px, 400px); } .cols.three > #activity-slot { grid-column: 3; grid-row: 1; } }
+#fitness-slot { display: none; }
+/* ≥1600 px: czwarta kolumna na VO₂max, ostatnie treningi i status Garmin */
+@media (min-width: 1600px) {
+  .cols.three { grid-template-columns: minmax(280px, 340px) minmax(340px, 1fr) minmax(300px, 380px) minmax(300px, 380px); }
+  .cols.three > #fitness-slot { display: flex; grid-column: 4; grid-row: 1; }
+}
 
 .row { display: flex; align-items: center; gap: 8px; }
 .row.between { justify-content: space-between; }
@@ -92,3 +99,4 @@ body.bare .view { padding-top: calc(24px + var(--safe-top)); padding-bottom: 32p
 .topbar msj-player:not([hidden]) ~ .spacer { display: none; }
 /* Szerokie ekrany: ekran Start zajmuje całą szerokość (3 kolumny) zamiast zostawiać pustą przestrzeń po prawej */
 @media (min-width: 1380px) { .view.wide > .page:has(> .cols.three) { max-width: 1560px; } }
+@media (min-width: 1600px) { .view.wide > .page:has(> .cols.three) { max-width: 1900px; } }

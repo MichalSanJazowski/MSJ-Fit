@@ -18,6 +18,9 @@ const dur = (min) => (min >= 60 ? `${Math.floor(min / 60)} h ${Math.round(min % 
 
 export function activityPanel() {
   const root = el('', 'div', 'card activity-panel');
+  // druga karta (VO₂max, ostatnie treningi, status Garmin) — ekran Start może ją ustawić w osobnej kolumnie
+  const fit = el('', 'div', 'card fitness-panel');
+  fit.hidden = true;
   let data = null;
   let alive = true;
   let syncing = false;
@@ -48,7 +51,8 @@ export function activityPanel() {
   }
 
   function render() {
-    if (!data) { root.innerHTML = '<div class="card-title"><span>Aktywność</span></div><div class="empty">Ładowanie…</div>'; return; }
+    if (!data) { root.innerHTML = '<div class="card-title"><span>Aktywność</span></div><div class="empty">Ładowanie…</div>'; fit.hidden = true; return; }
+    fit.hidden = false;
     const t = data.today || {};
     const pct = Math.min(100, Math.round(((t.steps || 0) / data.stepGoal) * 100));
     const g = data.garmin;
@@ -65,7 +69,6 @@ export function activityPanel() {
         <div class="stat"><b>${t.bodyBattery ?? '—'}</b><span>Body Battery (maks.)</span></div>
         <div class="stat"><b>${t.intensityMin ?? '—'}</b><span>min intensywnych</span></div>` : ''}
       </div>
-      ${vo2Card()}
       ${hasGarmin ? html`<p class="chips-line">${[t.floors != null ? `piętra ${t.floors}` : '', t.stressAvg != null ? `stres śr. ${t.stressAvg}` : '', t.restingKcal ? `spoczynkowo ${fmt.int(t.restingKcal)} kcal` : ''].filter(Boolean).map((x) => html`<span class="chip">${x}</span>`)}</p>` : ''}
       <h3 class="mini-title">Kroki — 7 dni</h3>
       ${barChart({ height: 130, items: data.days.map((d) => ({ label: fmtDate.weekday(d.date), value: d.steps || 0, goal: d.stepGoal || data.stepGoal, empty: d.steps == null })) })}
@@ -75,6 +78,10 @@ export function activityPanel() {
       ${barChart({ height: 110, items: data.days.map((d) => ({ label: fmtDate.weekday(d.date), value: d.intensityMin || 0, empty: !d.intensityMin })) })}` : ''}
       ${data.days.filter((d) => d.restingHr).length >= 2 ? html`<h3 class="mini-title">Tętno spoczynkowe — 7 dni</h3>
       ${lineChart({ height: 120, unit: 'bpm', points: data.days.filter((d) => d.restingHr).map((d) => ({ date: d.date, value: d.restingHr })) })}` : ''}
+      `.toString();
+    fit.innerHTML = html`
+      <div class="card-title"><span>Kondycja i treningi</span></div>
+      ${vo2Card()}
       <h3 class="mini-title">Ostatnie treningi</h3>
       ${data.recent.length ? html`<div class="list">${data.recent.map((a) => html`<button class="list-item" data-act="${a.id}">
           <span class="act-ico" aria-hidden="true">${activityType(a.type).icon}</span>
@@ -91,7 +98,7 @@ export function activityPanel() {
   }
 
   async function load() {
-    try { await swr(`/activity/overview?days=7&date=${store.selectedDate}`, (d) => { if (alive) { data = d; render(); } }); } catch { if (!data) { data = null; root.innerHTML = '<div class="card-title"><span>Aktywność</span></div><div class="empty">Dane aktywności niedostępne offline.</div>'; } }
+    try { await swr(`/activity/overview?days=7&date=${store.selectedDate}`, (d, meta) => { if (alive) { data = d; render(); if (!meta?.stale) window.dispatchEvent(new Event('msj:activity-changed')); } }); } catch { if (!data) { data = null; root.innerHTML = '<div class="card-title"><span>Aktywność</span></div><div class="empty">Dane aktywności niedostępne offline.</div>'; } }
   }
 
   /** Cicha synchronizacja przy wejściu (serwer sam ogranicza częstotliwość do raz na 10 min). */
@@ -107,16 +114,20 @@ export function activityPanel() {
     await load();
   }
 
-  root.addEventListener('click', (e) => {
+  const onClick = (e) => {
     if (e.target.closest('[data-act-add]')) return openActivitySheet(null, { date: store.selectedDate, onChange: load });
     if (e.target.closest('[data-act-steps]')) return openStepsSheet(store.selectedDate, data?.today?.steps, { onChange: load });
     if (e.target.closest('[data-act-sync]')) return syncNow();
     const row = e.target.closest('[data-act]');
     const a = row && data.recent.find((x) => String(x.id) === row.dataset.act);
     if (a) openActivitySheet(a, { onChange: load });
-  });
+  };
+  root.addEventListener('click', onClick);
+  fit.addEventListener('click', onClick);
 
+  const onMutated = () => load();
+  window.addEventListener('msj:activity-mutated', onMutated);
   render();
   load().then(autoSync);
-  return { el: root, refresh: load, destroy() { alive = false; } };
+  return { el: root, fitnessEl: fit, refresh: load, destroy() { alive = false; window.removeEventListener('msj:activity-mutated', onMutated); } };
 }

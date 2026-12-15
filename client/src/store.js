@@ -33,3 +33,15 @@ class Store extends EventTarget {
 }
 
 export const store = new Store();
+
+// Aplikacja bywa otwarta przez noc: po północy „Dziś” ma znaczyć nowy dzień (jeśli użytkownik nie przeglądał innej daty).
+let lastToday = todayStr();
+const rollover = () => {
+  const t = todayStr();
+  if (t === lastToday) return;
+  const wasToday = store.selectedDate === lastToday;
+  lastToday = t;
+  if (wasToday) store.setDate(t);
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) rollover(); });
+setInterval(rollover, 60_000);

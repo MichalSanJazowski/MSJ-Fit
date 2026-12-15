@@ -9,9 +9,10 @@ import path from 'node:path';
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { buildBody, BODY_TYPES, BODY_VERTS } from './mesh.js';
-import { computeNormals, renderFrame } from './render.js';
-import { poseArms, makeShader } from './look.js';
+import { BODY_TYPES } from './mesh.js';
+import { renderFrame } from './render.js';
+import { makeShader } from './look.js';
+import { prepare } from './prepare.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -19,30 +20,6 @@ const opt = (n, d) => { const i = args.indexOf(`--${n}`); if (i < 0) return d; c
 
 export const FRAMES = 72, FW = 200, FH = 400, SS = 3;
 const W = FW * SS, H = FH * SS;
-
-/** Gotowa siatka wariantu: opuszczone ramiona, wyśrodkowana, stopy na y=0. */
-async function prepare(sex, type) {
-  const body = await buildBody({ sex, ...BODY_TYPES[type] });
-  const { verts, tris } = body;
-  const arm = poseArms(body, BODY_VERTS);
-  const nv = verts.length / 3;
-  let ymin = Infinity, ymax = -Infinity;
-  for (let i = 0; i < BODY_VERTS; i++) { ymin = Math.min(ymin, verts[i * 3 + 1]); ymax = Math.max(ymax, verts[i * 3 + 1]); }
-  let zs = 0, zc = 0;
-  for (let i = 0; i < BODY_VERTS; i++) { const f = (verts[i * 3 + 1] - ymin) / (ymax - ymin); if (f > 0.25 && f < 0.8) { zs += verts[i * 3 + 2]; zc++; } }
-  const zmid = zs / zc;
-  for (let i = 0; i < nv; i++) { verts[i * 3 + 1] -= ymin; verts[i * 3 + 2] -= zmid; }
-  const eye = new Float32Array(nv);
-  const sums = { l: [0, 0, 0, 0], r: [0, 0, 0, 0] };
-  for (const i of body.eye) {
-    eye[i] = 1;
-    const c = sums[verts[i * 3] > 0 ? 'l' : 'r'];
-    for (let k = 0; k < 3; k++) c[k] += verts[i * 3 + k];
-    c[3]++;
-  }
-  const eyes = Object.values(sums).map((c) => [c[0] / c[3], c[1] / c[3], c[2] / c[3]]);
-  return { verts, tris, normals: computeNormals(verts, tris), height: ymax - ymin, extras: { arm, eye }, eyes };
-}
 
 let SCALE = null;
 async function scaleFor() {
