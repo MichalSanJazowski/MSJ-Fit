@@ -1,0 +1,33 @@
+{
+  "name": "msj-fit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MSJ Fit — liczenie kalorii, PWA (vanilla JS + Express + PostgreSQL)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n db,api,web -c gray,green,magenta \"npm:dev:db\" \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:db": "node tools/dev-db.js",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build": "npm run build --prefix client",
+    "migrate": "npm run migrate --prefix server",
+    "seed:basic": "npm run import:basic --prefix server",
+    "import:off-api": "npm run import:off-api --prefix server --",
+    "import:brands": "npm run import:brands --prefix server --",
+    "seed:dev": "npm run seed:dev --prefix server",
+    "test": "node --test tests/unit/ tests/api/",
+    "test:unit": "node --test tests/unit/",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "@electric-sql/pglite-socket": "^0.0.20",
+    "@playwright/test": "^1.50.0",
+    "concurrently": "^9.0.0",
+    "sharp": "^0.35.6"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "msj-fit-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch --env-file-if-exists=../.env index.js",
+    "migrate": "node --env-file-if-exists=../.env db/migrate.js",
+    "import:off": "node --env-file-if-exists=../.env scripts/import-off.js",
+    "import:off-api": "node --env-file-if-exists=../.env scripts/import-off-api.js",
+    "import:brands": "node --env-file-if-exists=../.env scripts/import-off-brands.js",
+    "import:basic": "node --env-file-if-exists=../.env scripts/import-basic-foods.js",
+    "seed:dev": "node --env-file-if-exists=../.env scripts/seed-dev.js"
+  },
+  "dependencies": {
+    "argon2": "^0.41.1",
+    "express": "^5.3.0",
+    "pg": "^8.13.1",
+    "zod": "^4.6.7"
+  }
+}

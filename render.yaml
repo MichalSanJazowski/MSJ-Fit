@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: msj-fit-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: node index.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: PROXY_SECRET
+        sync: false
+      - key: APP_ORIGIN
+        sync: false        # np. https://msj-fit.pages.dev
+      - key: OFF_USER_AGENT
+        value: MSJFit/0.1 (kontakt@twojadomena.pl)
+      - key: EMAIL_API_KEY
+        sync: false

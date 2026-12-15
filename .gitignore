@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+data/off-dump/        # zrzut Open Food Facts (kilka GB) — nie trafia do repo
+*.raw
+*.bin
+.DS_Store
+.pglite/
+.wrangler/
+playwright-report/
+test-results/
+
+tools/avatar-generator/.cache/
