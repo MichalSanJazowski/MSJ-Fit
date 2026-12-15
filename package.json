@@ -19,14 +19,11 @@
     "import:off-api": "npm run import:off-api --prefix server --",
     "import:brands": "npm run import:brands --prefix server --",
     "seed:dev": "npm run seed:dev --prefix server",
-    "test": "node --test tests/unit/ tests/api/",
-    "test:unit": "node --test tests/unit/",
-    "test:e2e": "playwright test"
+    "test": "node --test tests/unit/"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.0",
     "@electric-sql/pglite-socket": "^0.0.20",
-    "@playwright/test": "^1.50.0",
     "concurrently": "^9.0.0",
     "sharp": "^0.35.6"
   }

@@ -298,3 +298,23 @@ msj-player { display: block; flex: 1; min-width: 0; }
 .activity-panel .stat span { font-size: .7rem; line-height: 1.25; display: block; }
 .chips-line { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
 .activity-panel .stat-grid + .chips-line { margin-top: 10px; }
+
+/* ---------- Karta VO₂max (panel Aktywność) ---------- */
+.vo2-card { margin-top: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--card-2, transparent); }
+.vo2-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.vo2-val b { font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.vo2-val small { color: var(--muted); font-size: .75rem; }
+.vo2-badge { padding: 4px 12px; border-radius: 99px; font-size: .8rem; font-weight: 700; color: #0F1115; white-space: nowrap; }
+.vo2-poor { --c: var(--danger); } .vo2-fair { --c: var(--carbs); } .vo2-good { --c: var(--ok); }
+.vo2-excellent { --c: var(--protein); } .vo2-superior { --c: var(--accent); }
+.vo2-badge { background: var(--c); }
+.vo2-superior.vo2-badge { color: #fff; }
+.vo2-scale { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin: 14px 0 6px; }
+.vo2-seg { display: block; height: 8px; border-radius: 99px; background: var(--c); opacity: .35; }
+.vo2-seg.on { opacity: 1; }
+.vo2-marker { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--card); }
+.vo2-labels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; font-size: .66rem; color: var(--muted); text-align: center; }
+.vo2-labels small { display: block; font-size: .6rem; opacity: .85; }
+.vo2-labels .on { color: var(--text); font-weight: 700; }
+.vo2-up { color: var(--ok); } .vo2-down { color: var(--danger); }
+.vo2-card .tiny { margin: 8px 0 0; }

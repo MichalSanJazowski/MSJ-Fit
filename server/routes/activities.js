@@ -122,9 +122,14 @@ router.get('/activity/overview', async (req, res) => {
     });
   }
   const goalDay = [...days].reverse().find((d) => d.stepGoal);
-  const vo2 = (await query('SELECT vo2max FROM daily_activity WHERE user_id = $1 AND vo2max IS NOT NULL ORDER BY day DESC LIMIT 1', [req.user.id])).rows[0]?.vo2max ?? null;
+  // VO₂max: ostatnia wartość do wskazanego dnia + historia z ostatnich 120 dni (do wykresu trendu)
+  const vo2Rows = (await query(
+    'SELECT day, vo2max FROM daily_activity WHERE user_id = $1 AND vo2max IS NOT NULL AND day BETWEEN $2 AND $3 ORDER BY day',
+    [req.user.id, addDays(end, -119), end])).rows;
+  const vo2 = vo2Rows.at(-1)?.vo2max ?? null;
+  const vo2Series = vo2Rows.map((r) => ({ date: r.day, value: Number(r.vo2max) }));
   res.json({
-    date: end, stepGoal: goalDay?.stepGoal ?? STEP_GOAL, vo2max: vo2, days, today: days.at(-1), recent: recent.rows.map(activityDto),
+    date: end, stepGoal: goalDay?.stepGoal ?? STEP_GOAL, vo2max: vo2 == null ? null : Number(vo2), vo2Series, days, today: days.at(-1), recent: recent.rows.map(activityDto),
     garmin: { connected: Boolean(conn), lastSyncAt: conn?.last_sync_at ?? null, lastError: conn?.last_error ?? null },
   });
 });

@@ -1,72 +1,105 @@
 # MSJ Fit
 
-Aplikacja do liczenia kalorii (web + PWA na Android/iOS): dziennik, makroskładniki, skaner kodów kreskowych,
-statystyki, cele i waga, odtwarzacz muzyki, praca offline. Specyfikacja: [SPEC.md](SPEC.md).
+A calorie-counting app (web + installable PWA for Android/iOS), similar in spirit to MyFitnessPal: food diary, macros,
+barcode scanner, statistics, goals and weight tracking, activity tracking (manual or via Garmin Connect), a music player,
+and offline support. The UI is in Polish.
 
-**Stack:** frontend — czysty JS (ES modules) + Web Components + Vite · backend — Node.js + Express 5 · baza — PostgreSQL 16 (`pg_trgm`, `unaccent`, `citext`).
+**Stack:** frontend — vanilla JS (ES modules) + Web Components + Vite · backend — Node.js + Express 5 ·
+database — PostgreSQL 16 (`pg_trgm`, `unaccent`, `citext`); local development uses PGlite, so no Docker is required.
 
-## Architektura
+## Architecture
 
 ```
-shared/        czyste funkcje (kalkulator kalorii, stałe) — używane przez client i server
-server/        routes/ (HTTP, cienkie) → services/ (logika) → db/ ; lib/, middleware/, scripts/
-client/src/    lib/ (narzędzia) → store/api/offline/router (rdzeń) → components/ + ui/ → views/ (leniwie ładowane)
-               music/ (MusicProvider: Jamendo / Radio Browser), scanner/ (BarcodeDetector + WASM w workerze)
-tests/         unit (node:test), api (prawdziwy Postgres przez PGlite), e2e (Playwright)
+shared/        pure functions (calorie calculator, activity/MET helpers, constants) used by both client and server
+server/        routes/ (thin HTTP layer) → services/ (business logic) → db/ ; lib/, middleware/, scripts/
+client/src/    lib/ (utilities) → store / api / offline / router (core) → components/ + ui/ → views/ (lazy-loaded)
+               music/ (swappable MusicProvider: Jamendo / Radio Browser), scanner/ (BarcodeDetector + WASM in a worker)
+tests/         unit tests (node:test)
+tools/         dev database, icon and avatar generators
 ```
-Zasady: widoki to osobne moduły ładowane na żądanie; dostawcy muzyki wymienialni (`MUSIC_PROVIDER`);
-logika liczenia współdzielona i testowana; migracje SQL w `server/db/migrations/`.
 
-## Uruchomienie lokalne
+Principles: views are separate modules loaded on demand; music providers are swappable (`MUSIC_PROVIDER`);
+calculation logic is shared and unit-tested; SQL migrations live in `server/db/migrations/`.
+
+## Local development
 
 ```bash
 npm run install:all
-cp .env.example .env            # uzupełnij SESSION_SECRET (dowolny losowy ciąg)
-npm run dev                     # baza PGlite (bez Dockera) + API :3000 + Vite :5173
-npm run migrate && npm run seed:basic && npm run seed:dev   # w drugim terminalu, gdy działa dev:db
+npm run dev                     # PGlite database (no Docker) + API on :3000 + Vite on :5173
+npm run seed:basic && npm run seed:dev   # in a second terminal, while dev:db is running
 ```
-Konto demo: `demo@msjfit.local` / `demo-haslo-12345`. Zamiast PGlite możesz użyć `docker compose up -d db`
-(wtedy w `.env` ustaw `DATABASE_URL=postgres://msjfit:msjfit@localhost:5432/msjfit` i usuń `DB_POOL_MAX`).
 
-Muzyka: bez klucza gra Radio Browser. Dla Jamendo ustaw `VITE_JAMENDO_CLIENT_ID` (tylko zastosowania niekomercyjne).
+Create a `.env` file in the project root (see [Environment variables](#environment-variables)); at minimum set
+`SESSION_SECRET` to any long random string. Migrations are applied automatically by the dev database; to run them
+manually use `npm run migrate`.
 
-## Testy
+Demo account (after `seed:dev`): `demo@msjfit.local` / `demo-haslo-12345`.
+
+To use a real PostgreSQL instead of PGlite: `docker compose up -d db`, then set
+`DATABASE_URL=postgres://msjfit:msjfit@localhost:5432/msjfit` in `.env` and remove `DB_POOL_MAX`.
+
+Music: Radio Browser works without any key. For Jamendo set `VITE_JAMENDO_CLIENT_ID` (non-commercial use only).
+
+## Tests
 
 ```bash
-npm test            # unit + API (PGlite)
-npm run test:e2e    # Playwright (mobile + desktop); wymaga `npx playwright install chromium`
+npm test            # unit tests (node:test)
 ```
 
-## Awatar
+## Avatar
 
-Sylwetki (ektomorfik / zwykła / mezomorfik / endomorfik, kobieta i mężczyzna) to 72-klatkowe paski WebP w `client/public/avatars/`,
-wyrenderowane z siatki MakeHuman (CC0). Generator: `node tools/avatar-generator/build-avatars.js` (pobiera zasoby do
-`tools/avatar-generator/.cache`, wymaga `sharp`). Typ sylwetki zmienisz na ekranie Start (przycisk pod awatarem) lub w Profilu.
+Body types (ectomorph / average / mesomorph / endomorph, female and male) are 72-frame WebP sprite strips in
+`client/public/avatars/`, rendered from the MakeHuman base mesh (CC0). To regenerate them run
+`node tools/avatar-generator/build-avatars.js` (it downloads the source assets into `tools/avatar-generator/.cache` and
+requires `sharp`). Users can change their body type from the Home screen (button under the avatar) or from Profile.
 
-## Dane produktów
+## Product data
 
-- `npm run seed:basic` — ~200 produktów podstawowych (wartości przybliżone wg USDA).
-- **Wyszukiwanie na żywo:** gdy fraza daje < 8 wyników lokalnych, serwer dopytuje Open Food Facts (Search-a-licious) i zapisuje
-  wyniki w bazie (wyłączysz przez `OFF_LIVE_SEARCH=0`). Dzięki temu marki typu Mlekovita czy Bakalland działają jak w MFP.
-- `npm run import:brands` — rozgrzewka: ~200 polskich marek i produktów (wznawialna, bezpieczna do wielokrotnego uruchamiania).
-- `npm run import:off-api` — pełny import produktów sprzedawanych w Polsce przez API OFF (~40 tys., wznawialny; OFF czasem
-  zwraca 503/401 — skrypt ponawia próby).
-- `npm run import:off -- --download` — zrzut Open Food Facts (kilka GB). Dane OFF: licencja ODbL.
+- `npm run seed:basic` — ~200 basic foods (approximate values based on USDA data).
+- **Live search:** when a query returns fewer than 8 local results, the server queries Open Food Facts
+  (Search-a-licious) and stores the results in the database, so branded products (e.g. Polish brands) are found like in MFP.
+  Disable with `OFF_LIVE_SEARCH=0`.
+- `npm run import:brands` — warm-up: ~200 popular Polish brands and products (resumable, safe to run repeatedly).
+- `npm run import:off-api` — full import of products sold in Poland via the Open Food Facts API (~40k products,
+  resumable; the API sometimes answers 503/401, the script retries with backoff).
+- `npm run import:off --prefix server -- --download` — Open Food Facts full data dump (several GB).
 
-## Aktywność i Garmin Connect
+Open Food Facts data is licensed under the ODbL.
 
-Panel „Aktywność” na ekranie Start działa **bez Garmina** (ręczne kroki i treningi, kalorie szacowane z MET). Opcjonalnie:
-Profil → Aktywność i Garmin Connect → wklej **Osobisty klucz API** (Garmin Connect → Ustawienia → Integracje → Osobisty klucz API).
-Pobieramy treningi, kroki (z celem), kalorie, tętno spoczynkowe, Body Battery, minuty intensywne, stres, piętra i VO₂max.
-Klucz jest szyfrowany w bazie (AES-256-GCM, klucz z `ENCRYPTION_KEY` lub `SESSION_SECRET`) i nigdy nie wraca do przeglądarki.
-Garmin udostępnia te dane tylko, jeśli zegarek je zbiera (np. sen/waga/HRV mogą być puste). Klucz wygasa — Garmin przypomina e-mailem.
+## Activity and Garmin Connect
 
-## Zmienne środowiskowe (dodatkowe)
+The Activity panel on the Home screen works **without Garmin**: steps and workouts can be entered manually, and calories
+are estimated from MET values. Optionally, connect Garmin Connect: Profile → Activity & Garmin Connect → paste your
+**Personal API key** (Garmin Connect → Settings → Integrations → Personal API key).
 
-`ENCRYPTION_KEY` (opcjonalny, szyfrowanie klucza Garmin), `OFF_LIVE_SEARCH` (`0` = wyłącz dopytywanie OFF),
-`GARMIN_PERSONAL_API_BASE_URL` (zwykle niepotrzebne), `DB_POOL_MAX` / `DB_IDLE_MS` (pula połączeń; dev na PGlite: 1).
+Synced data: workouts (distance, pace, heart rate, elevation, training effect), daily steps with your step goal, calories,
+resting heart rate, Body Battery, intensity minutes, stress, floors climbed and VO₂ max. The key is stored encrypted
+(AES-256-GCM, derived from `ENCRYPTION_KEY` or `SESSION_SECRET`) and is never sent back to the browser. Garmin only
+returns what your device records (for example sleep, weight or HRV may be empty). Keys expire; Garmin sends a reminder
+by e-mail shortly before.
 
-## Wdrożenie
+## Environment variables
 
-Neon (baza) → Render (`render.yaml`) → Cloudflare Pages (root `client`, `npm ci && npm run build`, katalog `dist`,
-zmienne `API_ORIGIN` i `PROXY_SECRET`). Szczegóły: SPEC §19. Migracje: `DATABASE_URL=... npm run migrate`.
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string (omit for local PGlite) |
+| `DB_POOL_MAX`, `DB_IDLE_MS` | Connection pool size / idle timeout (PGlite: `DB_POOL_MAX=1`) |
+| `SESSION_SECRET` | Secret for signing sessions (required) |
+| `ENCRYPTION_KEY` | Optional; encrypts stored Garmin API keys (falls back to `SESSION_SECRET`) |
+| `PROXY_SECRET` | Shared secret between the Cloudflare proxy and the API |
+| `APP_ORIGIN` | Public URL of the app (CORS, links in e-mails) |
+| `OFF_USER_AGENT` | User-Agent sent to Open Food Facts |
+| `OFF_LIVE_SEARCH` | `0` disables live Open Food Facts lookups |
+| `EMAIL_API_KEY`, `EMAIL_FROM` | Transactional e-mail (password reset) |
+| `GARMIN_PERSONAL_API_BASE_URL` | Garmin API base URL override (rarely needed) |
+| `VITE_JAMENDO_CLIENT_ID` | Optional Jamendo client id for the music player |
+
+## Deployment
+
+Neon (database) → Render (API, `render.yaml`) → Cloudflare Pages (root `client`, build `npm ci && npm run build`,
+output directory `dist`, variables `API_ORIGIN` and `PROXY_SECRET`). Run migrations against the production database with
+`DATABASE_URL=... npm run migrate`.
+
+## Disclaimer
+
+Nutrition and calorie figures are estimates and not medical advice.

@@ -3,7 +3,8 @@
 import { createProvider } from './providers/index.js';
 import { bindMediaSession } from './media-session.js';
 
-const LS = { queue: (g) => `msj.queue.${g}`, vol: 'msj.volume', muted: 'msj.muted' };
+// v2: poprzednie zapisane kolejki powstały przy luźnym doborze stacji (mieszały gatunki) — nie używamy ich.
+const LS = { queue: (g) => `msj.queue.v2.${g}`, vol: 'msj.volume', muted: 'msj.muted' };
 const MAX_CONSECUTIVE_ERRORS = 4;
 
 export class MusicPlayer extends EventTarget {
@@ -18,6 +19,7 @@ export class MusicPlayer extends EventTarget {
   hasInteracted = false;
   #errors = 0;
   #abort = null;
+  #genreSeq = 0;
   #bound = false;
   // Głośność jest płynna: suwak (0–1) → wzmocnienie percepcyjne (v²) → wygładzanie rampą, bez „schodków”.
   #gain = 0;          // aktualne wzmocnienie ustawione na <audio>
@@ -123,23 +125,28 @@ export class MusicPlayer extends EventTarget {
     if (genre === this.genre && this.provider.queue.length) { if (autoplay) this.play(); return; }
     // Zmiana gatunku zachowuje stan: gra → płynnie wyciszamy starą muzykę i wchodzimy z nową; pauza → nic nie startuje.
     const wasPlaying = this.playing && this.hasInteracted;
+    const seq = ++this.#genreSeq;
     if (wasPlaying) await this.#rampFade(0, 350);
+    if (seq !== this.#genreSeq) return; // w międzyczasie wybrano inny gatunek — liczy się ostatni wybór
     this.genre = genre;
     this.#abort?.abort();
     this.#abort = new AbortController();
     this.error = '';
-    // Ostatnia kolejka z localStorage — od razu jest co grać (§9.1).
+    // Kolejka poprzedniego gatunku nie może zostać: inaczej gra stary strumień pod nową etykietą.
+    this.provider.setQueue([], 0);
+    // Ostatnia kolejka tego gatunku z localStorage — od razu jest co grać (§9.1).
+    let loadedSaved = false;
     try {
       const saved = JSON.parse(localStorage.getItem(LS.queue(genre)) || 'null');
-      if (saved?.tracks?.length) { this.provider.setQueue(saved.tracks, saved.index || 0); this.#load(false); }
+      if (saved?.tracks?.length) { this.provider.setQueue(saved.tracks, saved.index || 0); this.#load(false); loadedSaved = true; }
     } catch { /* uszkodzony zapis */ }
     this.loading = !this.provider.queue.length;
     this.#emit();
     try {
-      const wasEmpty = !this.provider.queue.length;
       const fresh = await this.provider.getQueue(genre, { signal: this.#abort.signal });
       localStorage.setItem(LS.queue(genre), JSON.stringify({ tracks: fresh.slice(0, 50), index: 0 }));
-      if (wasEmpty || !this.playing) this.#load(false);
+      // Bez zapisanej kolejki <audio> wciąż ma stację poprzedniego gatunku — trzeba załadować nową.
+      if (!loadedSaved || !this.playing) this.#load(false);
       this.loading = false;
       if (autoplay || wasPlaying) {
         this.#fade = 0; this.#applyVolume();
@@ -150,6 +157,7 @@ export class MusicPlayer extends EventTarget {
         this.audio.addEventListener('playing', fadeIn, { once: true });
       }
     } catch (err) {
+      if (seq !== this.#genreSeq) return; // przerwane przez nowszy wybór gatunku — nie ruszamy głośności
       this.#fade = 1; this.#applyVolume();
       if (err.name === 'AbortError') return;
       this.loading = false;

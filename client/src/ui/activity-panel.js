@@ -7,6 +7,7 @@ import { barChart, lineChart } from './charts.js';
 import { fmt, fmtDate } from '../lib/format.js';
 import { activityType, paceLabel } from '@shared/activity.js';
 import { openActivitySheet, openStepsSheet } from './activity-sheet.js';
+import { vo2Rating, ageOn, VO2_CATEGORIES } from '@shared/vo2max.js';
 
 const ago = (iso) => {
   if (!iso) return 'jeszcze nie synchronizowano';
@@ -20,6 +21,31 @@ export function activityPanel() {
   let data = null;
   let alive = true;
   let syncing = false;
+
+  /** Karta VO₂max: wartość, ocena wg wieku i płci (skala Cooper Institute jak w Garmin Connect), pasek skali i trend. */
+  function vo2Card() {
+    if (data.vo2max == null) return '';
+    const p = store.profile;
+    const age = ageOn(p?.birthDate, data.date);
+    const r = vo2Rating(data.vo2max, age, p?.sex);
+    const series = data.vo2Series || [];
+    const first = series[0]?.value;
+    const delta = series.length >= 2 ? Math.round((data.vo2max - first) * 10) / 10 : null;
+    return html`<div class="vo2-card">
+      <div class="vo2-head">
+        <div><div class="vo2-val"><b>${fmt.num(data.vo2max, 1)}</b><small> ml/kg/min</small></div><div class="muted tiny">VO₂max (szacunek Garmin)</div></div>
+        ${r ? html`<span class="vo2-badge vo2-${r.key}">${r.label}</span>` : ''}
+      </div>
+      ${r ? html`<div class="vo2-scale" role="img" aria-label="Ocena VO₂max: ${r.label}">
+          ${VO2_CATEGORIES.map((c) => html`<i class="vo2-seg vo2-${c.key}${c.key === r.key ? ' on' : ''}"></i>`)}
+          <span class="vo2-marker" style="left:${(r.pos * 100).toFixed(1)}%"></span></div>
+        <div class="vo2-labels">${VO2_CATEGORIES.map((c, i) => html`<span class="${c.key === r.key ? 'on' : ''}">${c.label}${i ? html`<small>${fmt.num(r.thresholds[i - 1], 1)}+</small>` : ''}</span>`)}</div>
+        <p class="muted tiny">Skala dla ${p.sex === 'female' ? 'kobiet' : 'mężczyzn'} w wieku ${r.band} lat (Cooper Institute, jak w Garmin Connect). Wiek i płeć bierzemy z Twojego profilu.</p>`
+        : html`<p class="muted tiny">${age == null ? 'Uzupełnij datę urodzenia w profilu, aby zobaczyć ocenę.' : 'Skala ocen obejmuje wiek 20–79 lat.'}</p>`}
+      ${series.length >= 2 ? html`<h3 class="mini-title">Trend VO₂max${delta != null ? html` <span class="${delta >= 0 ? 'vo2-up' : 'vo2-down'}">${delta >= 0 ? '+' : ''}${fmt.num(delta, 1)}</span>` : ''}</h3>
+        ${lineChart({ height: 120, unit: 'ml/kg/min', points: series })}` : ''}
+    </div>`;
+  }
 
   function render() {
     if (!data) { root.innerHTML = '<div class="card-title"><span>Aktywność</span></div><div class="empty">Ładowanie…</div>'; return; }
@@ -39,7 +65,8 @@ export function activityPanel() {
         <div class="stat"><b>${t.bodyBattery ?? '—'}</b><span>Body Battery (maks.)</span></div>
         <div class="stat"><b>${t.intensityMin ?? '—'}</b><span>min intensywnych</span></div>` : ''}
       </div>
-      ${hasGarmin ? html`<p class="chips-line">${[data.vo2max ? `VO₂max ${fmt.num(data.vo2max, 1)}` : '', t.floors != null ? `piętra ${t.floors}` : '', t.stressAvg != null ? `stres śr. ${t.stressAvg}` : '', t.restingKcal ? `spoczynkowo ${fmt.int(t.restingKcal)} kcal` : ''].filter(Boolean).map((x) => html`<span class="chip">${x}</span>`)}</p>` : ''}
+      ${vo2Card()}
+      ${hasGarmin ? html`<p class="chips-line">${[t.floors != null ? `piętra ${t.floors}` : '', t.stressAvg != null ? `stres śr. ${t.stressAvg}` : '', t.restingKcal ? `spoczynkowo ${fmt.int(t.restingKcal)} kcal` : ''].filter(Boolean).map((x) => html`<span class="chip">${x}</span>`)}</p>` : ''}
       <h3 class="mini-title">Kroki — 7 dni</h3>
       ${barChart({ height: 130, items: data.days.map((d) => ({ label: fmtDate.weekday(d.date), value: d.steps || 0, goal: d.stepGoal || data.stepGoal, empty: d.steps == null })) })}
       <h3 class="mini-title">Spalone kcal (aktywność) — 7 dni</h3>
