@@ -44,6 +44,24 @@ free and `DB_POOL_MAX=1`.
 
 Music: Radio Browser works without any key. For Jamendo set `VITE_JAMENDO_CLIENT_ID` (non-commercial use only).
 
+## Themes
+
+Appearance = mode (system / light / dark) × palette. Default is the wood family — Orzech (walnut + brass, default), Bór (pine), Dąb (oak + clay), Brzoza (birch + sage) — with a grain texture on the app frame and paper noise on cards; classic colour palettes (Fiolet, Ocean, Szmaragd, Zachód, Róża, Grafit) are also available. Typography: Fraunces (headings, numerals) + Figtree (text), self-hosted via @fontsource. The single source of truth is `shared/themes.js`; the CSS in `client/src/styles/themes.css` is generated — after changing a palette run `node tools/build-themes.js` (`--report` prints WCAG contrast ratios; the build fails if a palette drops below the thresholds, and a unit test checks the file is up to date). The choice is stored in `profiles.theme` / `profiles.palette` (migration 008) and in localStorage; `client/public/theme-init.js` applies it before first paint (CSP forbids inline scripts). Switching uses a circular View Transition (fallback: colour fade; both disabled with `prefers-reduced-motion`).
+
+## Training plans and calculators
+
+`/plans`: 9 ready-made running and gym plans (`shared/training-plans.js`) and calculators (pace, race prediction, 1RM, plates, heart-rate zones) in `shared/training.js`. Strength levels use bodyweight-ratio tables from strengthlevel.com (five tiers, Beginner → Elite); they are indicative norms, not medical advice.
+
+## Voice notifications
+
+After a newly logged strength workout the narrator adds a flirty compliment (`shared/praise.js`). By default the narrator's gender is the opposite of the user's sex (female voice for men, male voice for women; overridable in Profile).
+
+New badges, level-ups and the “Piona od Michała” award are announced (default style “Zmysłowy”: female Polish voice, slower, lower, softer, sentence-by-sentence with pauses; styles selectable in Profile) with a chime and a Polish text-to-speech voice (browser Web Speech API — runs on the device, nothing is sent to a server; text from `shared/announce.js`). It can be switched off in Profile → Powiadomienia (`profiles.voice_notifications`, migration 010). If the OS has no Polish voice the browser falls back to its default.
+
+### Studio-quality voices (ElevenLabs, optional)
+
+Browser TTS is the fallback. For natural voices, pre-generate MP3 clips once: put `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_FEMALE`, `ELEVENLABS_VOICE_MALE` in `.env` (see `.env.example`), check size with `npm run voice:list`, then `npm run voice:generate -- --pack sultry` (one pack = both genders ≈ 8.8k characters). Clips land in `client/public/voice/` with a `manifest.json`; the app plays them per sentence (no API key and no network calls at runtime) and falls back to the browser voice for any sentence without a clip. Packs correspond to the voice styles in Profile (`shared/voice-packs.js`); per-pack voices come from `ELEVENLABS_VOICE_<GENDER>_<PACK>` (e.g. `ELEVENLABS_VOICE_FEMALE_HUSKY`). After a new manual activity the narrator plays a compliment matched to the activity type (strength, run, ride, swim, walk, yoga, cardio — `shared/praise.js`); after adding texts, re-run `voice:generate` (existing clips are reused).
+
 ## Tests
 
 ```bash
@@ -113,6 +131,13 @@ by e-mail shortly before.
 Neon (database) → Render (API, `render.yaml`) → Cloudflare Pages (root `client`, build `npm ci && npm run build`,
 output directory `dist`, variables `API_ORIGIN` and `PROXY_SECRET`). Run migrations against the production database with
 `DATABASE_URL=... npm run migrate`.
+
+### Alternative: Vercel instead of Cloudflare Pages
+
+Import the repo, set **Root Directory** to `client` (keep "Include source files outside of the Root Directory" enabled — `shared/` lives above it).
+Framework preset Vite; build and output come from `client/vercel.json` (`npm run build` → `dist`). The same file carries the security headers
+(equivalent of `client/public/_headers`) and the SPA fallback. `client/api/[...path].js` is the `/api/*` proxy (equivalent of the Cloudflare function).
+Project env vars: `API_ORIGIN` (e.g. `https://msj-fit-api.onrender.com`) and `PROXY_SECRET` (same value as on the backend); set the backend's `APP_ORIGIN` to the Vercel URL.
 
 ## Disclaimer
 

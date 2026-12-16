@@ -2,12 +2,14 @@
 import { html, el, $, openSheet } from '../lib/dom.js';
 import { api } from '../api.js';
 import { fmt, fmtDate } from '../lib/format.js';
+import { announce, stopVoice } from '../lib/voice.js';
+import { celebrationText } from '@shared/announce.js';
 
 const LS_LEVEL = 'msj.lastLevel';
 
 const awardCard = (a) => a.special === 'proud'
   ? html`<div class="ach-proud"><div class="ach-proud-ico" aria-hidden="true">✋</div><div><b>${a.title}</b>
-      <div class="muted small">${a.description}</div><blockquote>${a.message}</blockquote><span class="chip ok">+${a.stars} ⭐</span></div></div>`
+      <div class="muted small">${a.description}</div><span class="chip ok">+${a.stars} ⭐</span></div></div>`
   : html`<div class="ach-item"><span class="ach-ico" aria-hidden="true">${a.icon}</span><div class="grow"><b>${a.title}</b>
       <div class="muted tiny">${a.description}</div></div><span class="chip">+${a.stars} ⭐</span></div>`;
 
@@ -24,6 +26,8 @@ function celebrate(data, levelUp) {
       <button class="btn primary block" data-close>Dzięki!</button>`.toString();
     const sheet = openSheet({ title: data.unseen.some((a) => a.special === 'proud') ? 'Piona! ✋' : 'Nowe odznaki! 🎉', content: body, onClose: resolve });
     sheet.el.classList.add('ach-sheet');
+    announce(celebrationText(data, levelUp), { queue: true });
+    sheet.el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) stopVoice(); });
   });
 }
 

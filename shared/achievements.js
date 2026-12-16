@@ -83,7 +83,6 @@ const DIST = [
 const CUM_RUN = [[50, 3], [100, 4], [250, 5], [500, 8], [1000, 12]];
 const STREAKS = [[3, 2], [7, 3], [14, 5], [30, 8], [60, 10], [100, 15]];
 
-export const PROUD_MESSAGE = 'Michał jest z ciebie dumny, utrzymuj progres a forma będzie coraz lepsza!';
 /** Wyjątkowe aktywności nagradzane „pionką od Michała”. */
 export const PROUD_RULES = [
   { type: 'running', km: 10, label: 'bieg powyżej 10 km' },
@@ -165,7 +164,7 @@ export function evaluateAwards(activities, { birthDate } = {}) {
 
     // „piona od Michała”
     const rule = PROUD_RULES.find((r) => r.type === a.type && km >= r.km);
-    if (rule) push(`proud:${a.id}`, { group: 'Wyjątkowe', title: 'Piona od Michała', description: `${label}: ${km1(km)} km (${rule.label})`, icon: '✋', stars: 5, date, activityId: a.id, special: 'proud', message: PROUD_MESSAGE });
+    if (rule) push(`proud:${a.id}`, { group: 'Wyjątkowe', title: 'Piona od Michała', description: `${label}: ${km1(km)} km (${rule.label})`, icon: '✋', stars: 5, date, activityId: a.id, special: 'proud' });
 
     // dni szczególne (raz na święto w danym roku)
     for (const s of specialDays(date, birthDate)) {

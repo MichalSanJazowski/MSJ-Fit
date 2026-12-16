@@ -6,6 +6,7 @@ import { goalBundle, getProfile, recalcGoal } from '../services/goals.js';
 import { profileDto, userDto } from '../lib/mappers.js';
 import { todayIn } from '../lib/dates.js';
 import { birthDate, activityLevel, bodyType, genre, heightCm, mealConfig, sex, timezone } from './schemas.js';
+import { PALETTE_IDS } from '../../shared/themes.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -45,13 +46,15 @@ const profilePatch = z.object({
   timezone,
   mealConfig,
   theme: z.enum(['system', 'light', 'dark']),
+  palette: z.enum(PALETTE_IDS),
+  voiceNotifications: z.boolean(),
 }).partial().strict();
 
 const PLAN_FIELDS = ['sex', 'birthDate', 'heightCm', 'bodyType', 'activityLevel'];
 const COLUMN = {
   sex: 'sex', birthDate: 'birth_date', heightCm: 'height_cm', bodyType: 'body_type', activityLevel: 'activity_level',
   musicGenre: 'music_genre', musicEnabled: 'music_enabled', musicVolume: 'music_volume',
-  timezone: 'timezone', mealConfig: 'meal_config', theme: 'theme',
+  timezone: 'timezone', mealConfig: 'meal_config', theme: 'theme', palette: 'palette', voiceNotifications: 'voice_notifications',
 };
 
 router.patch('/profile', async (req, res) => {

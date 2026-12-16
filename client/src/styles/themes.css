@@ -1,0 +1,463 @@
+/* WYGENEROWANE z shared/themes.js przez tools/build-themes.js — nie edytuj ręcznie. */
+
+/* Orzech — ciemny */
+:root[data-palette="walnut"][data-mode="dark"],
+:root {
+  --bg: #16110D;
+  --card: #1F1812;
+  --card-2: #2A2118;
+  --border: #3A2E22;
+  --text: #F1E8DA;
+  --muted: #AE9F8B;
+  --accent: #C9973F;
+  --accent-fg: #DDB25E;
+  --accent-2: #8F6B3A;
+  --accent-text: #1B1208;
+  --protein: #8DBFA6;
+  --carbs: #E3A64A;
+  --fat: #D9776A;
+  --ok: #9CC77A;
+  --danger: #E58A7B;
+  --wood: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'640'%20height%3D'320'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.003%200.11'%20numOctaves%3D'2'%20seed%3D'11'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.78%200%200%200%200%200.6%200%200%200%200%200.38%200.42%200%200%200%20-0.165'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23w)'%2F%3E%3C%2Fsvg%3E");
+  --noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'220'%20height%3D'220'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20seed%3D'4'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%201%200%200%200%200%200.93%200%200%200%200%200.8%200.22%200%200%200%20-0.088'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E");
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* Orzech — jasny */
+:root[data-palette="walnut"][data-mode="light"],
+:root[data-mode="light"]:not([data-palette]) {
+  --bg: #ECE4D5;
+  --card: #F6F1E7;
+  --card-2: #E4DAC7;
+  --border: #D2C5AE;
+  --text: #2A2018;
+  --muted: #6A5A47;
+  --accent: #8A5A1C;
+  --accent-fg: #8A5A1C;
+  --accent-2: #5E6B3A;
+  --accent-text: #FFF8EA;
+  --protein: #2F7A63;
+  --carbs: #9A5E0A;
+  --fat: #B3402F;
+  --ok: #3F7A2A;
+  --danger: #B3372A;
+  --wood: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'640'%20height%3D'320'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.003%200.11'%20numOctaves%3D'2'%20seed%3D'11'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.3%200%200%200%200%200.17%200%200%200%200%200.06%200.42%200%200%200%20-0.145'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23w)'%2F%3E%3C%2Fsvg%3E");
+  --noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'220'%20height%3D'220'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20seed%3D'4'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.25%200%200%200%200%200.15%200%200%200%200%200.05%200.22%200%200%200%20-0.080'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E");
+  --shadow: 0 8px 30px rgba(20, 22, 27, 0.14);
+  color-scheme: light;
+}
+
+/* Bór — ciemny */
+:root[data-palette="pine"][data-mode="dark"] {
+  --bg: #0E1713;
+  --card: #15211B;
+  --card-2: #1C2B23;
+  --border: #2A3C32;
+  --text: #E8EFE3;
+  --muted: #94A99B;
+  --accent: #A3C26B;
+  --accent-fg: #A3C26B;
+  --accent-2: #5E8F72;
+  --accent-text: #0E1A0D;
+  --protein: #7FC4A8;
+  --carbs: #E0B04F;
+  --fat: #E08A7A;
+  --ok: #A3C26B;
+  --danger: #E58A7B;
+  --wood: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'640'%20height%3D'320'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.003%200.11'%20numOctaves%3D'2'%20seed%3D'11'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.78%200%200%200%200%200.6%200%200%200%200%200.38%200.42%200%200%200%20-0.165'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23w)'%2F%3E%3C%2Fsvg%3E");
+  --noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'220'%20height%3D'220'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20seed%3D'4'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%201%200%200%200%200%200.93%200%200%200%200%200.8%200.22%200%200%200%20-0.088'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E");
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* Bór — jasny */
+:root[data-palette="pine"][data-mode="light"] {
+  --bg: #E3E9DD;
+  --card: #F2F5EE;
+  --card-2: #D9E2D3;
+  --border: #C4D1BC;
+  --text: #17241B;
+  --muted: #4F6556;
+  --accent: #2F6B3E;
+  --accent-fg: #2F6B3E;
+  --accent-2: #7A8B2E;
+  --accent-text: #F4FAF0;
+  --protein: #1F7A63;
+  --carbs: #946008;
+  --fat: #B2402F;
+  --ok: #2F6B3E;
+  --danger: #B3372A;
+  --wood: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'640'%20height%3D'320'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.003%200.11'%20numOctaves%3D'2'%20seed%3D'11'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.3%200%200%200%200%200.17%200%200%200%200%200.06%200.42%200%200%200%20-0.145'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23w)'%2F%3E%3C%2Fsvg%3E");
+  --noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'220'%20height%3D'220'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20seed%3D'4'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.25%200%200%200%200%200.15%200%200%200%200%200.05%200.22%200%200%200%20-0.080'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E");
+  --shadow: 0 8px 30px rgba(20, 22, 27, 0.14);
+  color-scheme: light;
+}
+
+/* Dąb — ciemny */
+:root[data-palette="oak"][data-mode="dark"] {
+  --bg: #1A1411;
+  --card: #241B16;
+  --card-2: #2F241D;
+  --border: #433328;
+  --text: #F4E9DF;
+  --muted: #B3A092;
+  --accent: #D98A5F;
+  --accent-fg: #D98A5F;
+  --accent-2: #B5683F;
+  --accent-text: #200E05;
+  --protein: #86BBA2;
+  --carbs: #E6AE55;
+  --fat: #E07B6B;
+  --ok: #A0C47E;
+  --danger: #EA8D7E;
+  --wood: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'640'%20height%3D'320'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.003%200.11'%20numOctaves%3D'2'%20seed%3D'11'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.78%200%200%200%200%200.6%200%200%200%200%200.38%200.42%200%200%200%20-0.165'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23w)'%2F%3E%3C%2Fsvg%3E");
+  --noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'220'%20height%3D'220'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20seed%3D'4'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%201%200%200%200%200%200.93%200%200%200%200%200.8%200.22%200%200%200%20-0.088'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E");
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* Dąb — jasny */
+:root[data-palette="oak"][data-mode="light"] {
+  --bg: #EFE5D0;
+  --card: #FAF4E6;
+  --card-2: #E8DCC2;
+  --border: #D8C8A8;
+  --text: #2B1D14;
+  --muted: #6E5645;
+  --accent: #A9461D;
+  --accent-fg: #A9461D;
+  --accent-2: #7B5A2E;
+  --accent-text: #FFF6EC;
+  --protein: #2F7A63;
+  --carbs: #9A5E0A;
+  --fat: #B3402F;
+  --ok: #437A2A;
+  --danger: #B3372A;
+  --wood: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'640'%20height%3D'320'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.003%200.11'%20numOctaves%3D'2'%20seed%3D'11'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.3%200%200%200%200%200.17%200%200%200%200%200.06%200.42%200%200%200%20-0.145'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23w)'%2F%3E%3C%2Fsvg%3E");
+  --noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'220'%20height%3D'220'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20seed%3D'4'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.25%200%200%200%200%200.15%200%200%200%200%200.05%200.22%200%200%200%20-0.080'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E");
+  --shadow: 0 8px 30px rgba(20, 22, 27, 0.14);
+  color-scheme: light;
+}
+
+/* Brzoza — ciemny */
+:root[data-palette="birch"][data-mode="dark"] {
+  --bg: #121413;
+  --card: #1A1D1C;
+  --card-2: #232726;
+  --border: #343A38;
+  --text: #EDEFEA;
+  --muted: #9BA39E;
+  --accent: #BCD2A8;
+  --accent-fg: #BCD2A8;
+  --accent-2: #8FA58C;
+  --accent-text: #121A10;
+  --protein: #8CC4B0;
+  --carbs: #E2B25C;
+  --fat: #E0897C;
+  --ok: #BCD2A8;
+  --danger: #E58A7B;
+  --wood: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'640'%20height%3D'320'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.003%200.11'%20numOctaves%3D'2'%20seed%3D'11'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.78%200%200%200%200%200.6%200%200%200%200%200.38%200.42%200%200%200%20-0.165'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23w)'%2F%3E%3C%2Fsvg%3E");
+  --noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'220'%20height%3D'220'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20seed%3D'4'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%201%200%200%200%200%200.93%200%200%200%200%200.8%200.22%200%200%200%20-0.088'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E");
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* Brzoza — jasny */
+:root[data-palette="birch"][data-mode="light"] {
+  --bg: #E8EAE5;
+  --card: #F5F6F2;
+  --card-2: #DDE0D9;
+  --border: #C9CEC5;
+  --text: #1B201C;
+  --muted: #565F58;
+  --accent: #3F5B3B;
+  --accent-fg: #3F5B3B;
+  --accent-2: #6B7F5E;
+  --accent-text: #F5F8F2;
+  --protein: #22765F;
+  --carbs: #946008;
+  --fat: #B2402F;
+  --ok: #3F5B3B;
+  --danger: #B3372A;
+  --wood: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'640'%20height%3D'320'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.003%200.11'%20numOctaves%3D'2'%20seed%3D'11'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.3%200%200%200%200%200.17%200%200%200%200%200.06%200.42%200%200%200%20-0.145'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23w)'%2F%3E%3C%2Fsvg%3E");
+  --noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'220'%20height%3D'220'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20seed%3D'4'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.25%200%200%200%200%200.15%200%200%200%200%200.05%200.22%200%200%200%20-0.080'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E");
+  --shadow: 0 8px 30px rgba(20, 22, 27, 0.14);
+  color-scheme: light;
+}
+
+/* Fiolet — ciemny */
+:root[data-palette="violet"][data-mode="dark"] {
+  --bg: #0F1115;
+  --card: #181B22;
+  --card-2: #1F232C;
+  --border: #2A2E39;
+  --text: #F2F4F7;
+  --muted: #9AA3B2;
+  --accent: #7456F8;
+  --accent-fg: #A18CFF;
+  --accent-2: #5380FF;
+  --accent-text: #FFFFFF;
+  --protein: #3DD6C6;
+  --carbs: #FFB547;
+  --fat: #FF6B8B;
+  --ok: #4ADE80;
+  --danger: #F87171;
+  --wood: none;
+  --noise: none;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* Fiolet — jasny */
+:root[data-palette="violet"][data-mode="light"] {
+  --bg: #E8EAF4;
+  --card: #F5F6FB;
+  --card-2: #DFE2EF;
+  --border: #CDD1E4;
+  --text: #14161B;
+  --muted: #545E73;
+  --accent: #6240EE;
+  --accent-fg: #6240EE;
+  --accent-2: #3F6FE8;
+  --accent-text: #FFFFFF;
+  --protein: #0B8576;
+  --carbs: #A85F00;
+  --fat: #CC2F63;
+  --ok: #17803F;
+  --danger: #C62828;
+  --wood: none;
+  --noise: none;
+  --shadow: 0 8px 30px rgba(20, 22, 27, 0.14);
+  color-scheme: light;
+}
+
+/* Ocean — ciemny */
+:root[data-palette="ocean"][data-mode="dark"] {
+  --bg: #0A141C;
+  --card: #111F2A;
+  --card-2: #172A38;
+  --border: #233A4A;
+  --text: #EAF4FA;
+  --muted: #8FA9BA;
+  --accent: #38BDF8;
+  --accent-fg: #38BDF8;
+  --accent-2: #2DD4BF;
+  --accent-text: #04121C;
+  --protein: #3DD6C6;
+  --carbs: #FFB547;
+  --fat: #FF6B8B;
+  --ok: #4ADE80;
+  --danger: #F87171;
+  --wood: none;
+  --noise: none;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* Ocean — jasny */
+:root[data-palette="ocean"][data-mode="light"] {
+  --bg: #E3EEF3;
+  --card: #F3F8FA;
+  --card-2: #D9E8EF;
+  --border: #C2D8E3;
+  --text: #0B1A24;
+  --muted: #4A6376;
+  --accent: #0A729F;
+  --accent-fg: #0A729F;
+  --accent-2: #0C8F86;
+  --accent-text: #FFFFFF;
+  --protein: #0B8576;
+  --carbs: #A85F00;
+  --fat: #CC2F63;
+  --ok: #17803F;
+  --danger: #C62828;
+  --wood: none;
+  --noise: none;
+  --shadow: 0 8px 30px rgba(20, 22, 27, 0.14);
+  color-scheme: light;
+}
+
+/* Szmaragd — ciemny */
+:root[data-palette="forest"][data-mode="dark"] {
+  --bg: #0C1411;
+  --card: #121D18;
+  --card-2: #182620;
+  --border: #26392F;
+  --text: #EBF5EF;
+  --muted: #8FAA9B;
+  --accent: #34D399;
+  --accent-fg: #34D399;
+  --accent-2: #A3E635;
+  --accent-text: #04140D;
+  --protein: #3DD6C6;
+  --carbs: #FFB547;
+  --fat: #FF6B8B;
+  --ok: #4ADE80;
+  --danger: #F87171;
+  --wood: none;
+  --noise: none;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* Szmaragd — jasny */
+:root[data-palette="forest"][data-mode="light"] {
+  --bg: #E4EEE7;
+  --card: #F3F8F4;
+  --card-2: #DAE9DF;
+  --border: #C3D8CB;
+  --text: #0D1A13;
+  --muted: #496354;
+  --accent: #0B7A50;
+  --accent-fg: #0B7A50;
+  --accent-2: #4E7F0A;
+  --accent-text: #FFFFFF;
+  --protein: #0B8576;
+  --carbs: #A85F00;
+  --fat: #CC2F63;
+  --ok: #17803F;
+  --danger: #C62828;
+  --wood: none;
+  --noise: none;
+  --shadow: 0 8px 30px rgba(20, 22, 27, 0.14);
+  color-scheme: light;
+}
+
+/* Zachód — ciemny */
+:root[data-palette="sunset"][data-mode="dark"] {
+  --bg: #15100E;
+  --card: #1E1613;
+  --card-2: #271C18;
+  --border: #3A2A22;
+  --text: #FBF1EA;
+  --muted: #B39E92;
+  --accent: #FF8A4C;
+  --accent-fg: #FF8A4C;
+  --accent-2: #FF5E7E;
+  --accent-text: #1A0B03;
+  --protein: #3DD6C6;
+  --carbs: #FFB547;
+  --fat: #FF6B8B;
+  --ok: #4ADE80;
+  --danger: #F87171;
+  --wood: none;
+  --noise: none;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* Zachód — jasny */
+:root[data-palette="sunset"][data-mode="light"] {
+  --bg: #F1E7DF;
+  --card: #FAF5F1;
+  --card-2: #EBDDD1;
+  --border: #DCC8B8;
+  --text: #1E120B;
+  --muted: #68503F;
+  --accent: #B03F0D;
+  --accent-fg: #B03F0D;
+  --accent-2: #C42A52;
+  --accent-text: #FFFFFF;
+  --protein: #0B8576;
+  --carbs: #A85F00;
+  --fat: #CC2F63;
+  --ok: #17803F;
+  --danger: #C62828;
+  --wood: none;
+  --noise: none;
+  --shadow: 0 8px 30px rgba(20, 22, 27, 0.14);
+  color-scheme: light;
+}
+
+/* Róża — ciemny */
+:root[data-palette="rose"][data-mode="dark"] {
+  --bg: #160E14;
+  --card: #20141D;
+  --card-2: #2A1B26;
+  --border: #3E2937;
+  --text: #FCEFF6;
+  --muted: #B8A0B0;
+  --accent: #F472B6;
+  --accent-fg: #F472B6;
+  --accent-2: #C084FC;
+  --accent-text: #1F0614;
+  --protein: #3DD6C6;
+  --carbs: #FFB547;
+  --fat: #FF6B8B;
+  --ok: #4ADE80;
+  --danger: #F87171;
+  --wood: none;
+  --noise: none;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* Róża — jasny */
+:root[data-palette="rose"][data-mode="light"] {
+  --bg: #F2E5EC;
+  --card: #FAF4F7;
+  --card-2: #ECDAE4;
+  --border: #DDC3D1;
+  --text: #1F0E17;
+  --muted: #694A5A;
+  --accent: #B8135A;
+  --accent-fg: #B8135A;
+  --accent-2: #8E3FC4;
+  --accent-text: #FFFFFF;
+  --protein: #0B8576;
+  --carbs: #A85F00;
+  --fat: #CC2F63;
+  --ok: #17803F;
+  --danger: #C62828;
+  --wood: none;
+  --noise: none;
+  --shadow: 0 8px 30px rgba(20, 22, 27, 0.14);
+  color-scheme: light;
+}
+
+/* Grafit — ciemny */
+:root[data-palette="graphite"][data-mode="dark"] {
+  --bg: #0D0D0F;
+  --card: #161618;
+  --card-2: #1E1E21;
+  --border: #2C2C31;
+  --text: #F4F4F5;
+  --muted: #A1A1AA;
+  --accent: #E4E4E7;
+  --accent-fg: #E4E4E7;
+  --accent-2: #A1A1AA;
+  --accent-text: #111113;
+  --protein: #3DD6C6;
+  --carbs: #FFB547;
+  --fat: #FF6B8B;
+  --ok: #4ADE80;
+  --danger: #F87171;
+  --wood: none;
+  --noise: none;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* Grafit — jasny */
+:root[data-palette="graphite"][data-mode="light"] {
+  --bg: #E6E6E8;
+  --card: #F4F4F5;
+  --card-2: #DCDCDF;
+  --border: #C9C9CE;
+  --text: #121214;
+  --muted: #585860;
+  --accent: #1F1F23;
+  --accent-fg: #1F1F23;
+  --accent-2: #52525B;
+  --accent-text: #FFFFFF;
+  --protein: #0B8576;
+  --carbs: #A85F00;
+  --fat: #CC2F63;
+  --ok: #17803F;
+  --danger: #C62828;
+  --wood: none;
+  --noise: none;
+  --shadow: 0 8px 30px rgba(20, 22, 27, 0.14);
+  color-scheme: light;
+}

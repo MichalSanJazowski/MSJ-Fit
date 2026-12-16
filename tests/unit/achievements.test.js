@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateAwards, activityStars, levelFor, specialDays, starsForLevel, PROUD_MESSAGE } from '../../shared/achievements.js';
+import { evaluateAwards, activityStars, levelFor, specialDays, starsForLevel } from '../../shared/achievements.js';
 
 let id = 0;
 const act = (date, type, durationMin, distanceKm = null) => ({ id: ++id, date, type, name: type, durationMin, distanceKm });
@@ -35,11 +35,11 @@ test('pierwszy bieg i pierwsza aktywność dostają odznaki, kolejne już nie', 
   assert.equal(keys(a).filter((k) => k === 'first:running').length, 1);
 });
 
-test('„piona od Michała”: bieg > 10 km, wędrówka > 10 km, rower > 40 km — z komentarzem', () => {
+test('„piona od Michała”: bieg > 10 km, wędrówka > 10 km, rower > 40 km ', () => {
   const list = [act('2026-04-01', 'running', 60, 10.2), act('2026-04-02', 'hiking', 200, 12), act('2026-04-03', 'cycling', 120, 41), act('2026-04-04', 'running', 50, 9.9), act('2026-04-05', 'cycling', 100, 39)];
   const proud = evaluateAwards(list).filter((a) => a.special === 'proud');
   assert.equal(proud.length, 3);
-  assert.ok(proud.every((p) => p.message === PROUD_MESSAGE && p.title === 'Piona od Michała'));
+  assert.ok(proud.every((p) => p.title === 'Piona od Michała' && p.message === undefined));
   assert.deepEqual(proud.map((p) => p.activityId), [list[0].id, list[1].id, list[2].id]);
 });
 

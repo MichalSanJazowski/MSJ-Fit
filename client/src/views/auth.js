@@ -1,11 +1,12 @@
 // Logowanie, rejestracja, reset hasła (§13).
-import { html, el, $, pwToggle } from '../lib/dom.js';
+import { html, el, $, pwToggle, raw } from '../lib/dom.js';
+import { logoMark } from '../ui/logo.js';
 import { api, ApiError } from '../api.js';
 import { store } from '../store.js';
 import { go } from '../router.js';
 import { APP_NAME } from '../config.js';
 
-const logo = html`<div class="logo"><img src="/icons/icon.svg" alt="" width="84" height="84"><span>MSJ <b>Fit</b></span></div>`;
+const logo = html`<div class="logo">${raw(logoMark(84))}<span>MSJ <b>Fit</b></span></div>`;
 
 function fieldError(root, fields = {}) {
   root.querySelectorAll('.field').forEach((f) => {

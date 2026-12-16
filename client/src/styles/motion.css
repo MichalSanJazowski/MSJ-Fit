@@ -1,0 +1,84 @@
+/* Wygląd i ruch: logo, selektor motywu, przejścia między motywami, animacje ekranów. Ładowany jako ostatni. */
+
+/* ——— Logo (inline SVG, kolory z palety) ——— */
+.logo-tile {
+  background: var(--accent); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 0 rgba(0,0,0,.18);
+  display: inline-grid; place-items: center; flex: none; width: var(--s, 28px); height: var(--s, 28px);
+  border-radius: calc(var(--s, 28px) * .22); color: var(--accent-text);
+}
+.logo-tile svg { display: block; }
+
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+/* ——— Przyciski i kafelki: płynne stany ——— */
+.btn, .tile, .chip, .icon-btn, .navlink, .tab, .card {
+  transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), transform .15s var(--ease), box-shadow .25s var(--ease), filter .2s;
+}
+.btn:active, .icon-btn:active { transform: scale(.96); }
+.icon-btn[data-open-appearance]:hover svg { transform: rotate(-18deg) scale(1.1); }
+.icon-btn svg { transition: transform .35s var(--ease); }
+
+/* ——— Pasek zakładek: aktywna „pigułka” ——— */
+.tab { position: relative; isolation: isolate; }
+.tab::before {
+  content: ''; position: absolute; inset: 6px 12%; border-radius: 12px; background: var(--accent-soft);
+  opacity: 0; transform: scale(.7); transition: opacity .25s var(--ease), transform .3s var(--ease); z-index: -1;
+}
+.tab[aria-current="page"]::before { opacity: 1; transform: scale(1); }
+.tab[aria-current="page"] svg { transform: translateY(-1px) scale(1.08); }
+
+/* ——— Wejście ekranu i kart ——— */
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes card-in { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+.view > .page { animation: page-in .35s var(--ease) both; }
+.view > .page > .card, .view > .page > section, .view > .page .cols > * { animation: card-in .45s var(--ease) both; }
+.view > .page > :nth-child(1) { animation-delay: 0ms; } .view > .page > :nth-child(2) { animation-delay: 40ms; }
+.view > .page > :nth-child(3) { animation-delay: 80ms; } .view > .page > :nth-child(4) { animation-delay: 120ms; }
+.view > .page > :nth-child(5) { animation-delay: 160ms; } .view > .page > :nth-child(n+6) { animation-delay: 200ms; }
+
+/* ——— Selektor trybu z suwakiem ——— */
+.seg-thumb { position: relative; isolation: isolate; }
+.seg-thumb .seg-thumb-el {
+  position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px - (var(--n) - 1) * 2px) / var(--n));
+  transform: translateX(calc(var(--i) * (100% + 2px))); border-radius: 9px; background: var(--card); box-shadow: 0 1px 6px rgba(0,0,0,.25);
+  transition: transform .4s cubic-bezier(.34, 1.4, .5, 1);
+}
+.seg-thumb button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: color .25s; }
+.seg-thumb button[aria-pressed="true"] { background: transparent; box-shadow: none; color: var(--text); }
+
+/* ——— Kafelki palet ——— */
+.theme-picker { display: flex; flex-direction: column; gap: 14px; }
+.pal-head { font-family: var(--font-display); font-size: 1rem; margin: 4px 0 -4px; color: var(--muted); font-weight: 600; letter-spacing: .01em; }
+.pal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.pal {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px; text-align: left; cursor: pointer; color: var(--text);
+  background: var(--card-2); border: 2px solid transparent; border-radius: 14px; transition: border-color .25s, transform .25s var(--ease), background-color .25s;
+}
+.pal:hover { transform: translateY(-2px); }
+.pal[aria-pressed="true"] { border-color: var(--accent-fg); animation: pal-pop .45s cubic-bezier(.34, 1.56, .5, 1); }
+@keyframes pal-pop { 0% { transform: scale(.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.pal-preview { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 9px; background: var(--p-bg); overflow: hidden; border: 1px solid rgba(128,128,128,.25); transition: background-color .4s; }
+.pal-preview i { position: absolute; display: block; transition: background-color .4s; }
+.pp-bar { left: 8%; top: 12%; width: 38%; height: 10%; border-radius: 99px; background: var(--p-t); opacity: .75; }
+.pp-card { left: 8%; right: 8%; top: 32%; bottom: 12%; border-radius: 7px; background: var(--p-card); }
+.pp-card b { position: absolute; left: 8%; height: 14%; border-radius: 99px; }
+.pp-card b:nth-child(1) { top: 24%; width: 60%; background: linear-gradient(90deg, var(--p-a), var(--p-b)); }
+.pp-card b:nth-child(2) { top: 56%; width: 38%; background: var(--p-t); opacity: .3; }
+.pp-dot { right: 12%; top: 10%; width: 14%; aspect-ratio: 1; border-radius: 50%; background: var(--p-b); }
+.pal-name { font-weight: 700; font-size: .95rem; margin-top: 4px; }
+.pal-mood { color: var(--muted); font-size: .72rem; line-height: 1.2; }
+
+/* ——— Przejście między motywami ——— */
+/* Nowoczesne przeglądarki: okrągłe „rozlanie” nowego motywu od klikniętego punktu. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.vt-reveal::view-transition-new(root) { animation: vt-reveal .65s cubic-bezier(.4, 0, .2, 1) both; z-index: 2; }
+.vt-reveal::view-transition-old(root) { z-index: 1; }
+@keyframes vt-reveal { from { clip-path: circle(0 at var(--vt-x) var(--vt-y)); } to { clip-path: circle(var(--vt-r) at var(--vt-x) var(--vt-y)); } }
+/* Zapas: przenikanie kolorów. */
+.theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after { transition: background-color .45s ease, color .45s ease, border-color .45s ease, fill .45s ease, stroke .45s ease, box-shadow .45s ease !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; transition-duration: .001ms !important; }
+  .vt-reveal::view-transition-new(root) { animation: none; }
+}

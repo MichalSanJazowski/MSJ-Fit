@@ -5,6 +5,9 @@ import { api } from '../api.js';
 import { store } from '../store.js';
 import { fmt, fmtDate } from '../lib/format.js';
 import { ACTIVITY_TYPES, activityType, estimateKcal, paceLabel } from '@shared/activity.js';
+import { announce, pickPraise } from '../lib/voice.js';
+
+async function praiseWorkout(type) { announce(await pickPraise(type), { queue: true }); }
 
 const num = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
 const errMsg = (err) => (err.code === 'OFFLINE' ? 'Brak połączenia z serwerem — aktywności zapisujemy tylko online.' : err.message);
@@ -68,6 +71,7 @@ export function openActivitySheet(activity = null, { date = store.selectedDate, 
     try {
       if (activity) await api.patch(`/activities/${a.id}`, payload); else await api.post('/activities', payload);
       toast('Zapisano aktywność', 'ok');
+      if (!activity) praiseWorkout(type);
       done();
     } catch (err) { $('.form-error', body).textContent = err.fields && Object.values(err.fields)[0] || errMsg(err); }
   });

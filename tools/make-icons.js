@@ -1,4 +1,4 @@
-// Logo MSJ Fit: fioletowy kafel z pierścieniem kalorii (postęp ~75%) i literą „M” w środku.
+// Logo MSJ Fit: mosiężny kafel (motyw „Orzech”) z pierścieniem kalorii (postęp ~75%) i literą „M” w środku.
 // Generuje client/public/icons/: icon.svg (favicon + logo w aplikacji), icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png.
 // Uruchom: node tools/make-icons.js   (wymaga `sharp`, jest w devDependencies)
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -16,16 +16,16 @@ await mkdir(out, { recursive: true });
  */
 const logoSvg = ({ round = true, scale = 1 } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9478FF"/><stop offset="1" stop-color="#5236E0"/></linearGradient>
-<radialGradient id="glow" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9AE5C"/><stop offset="1" stop-color="#8A5F24"/></linearGradient>
+<radialGradient id="glow" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 </defs>
 <rect width="512" height="512" ${round ? 'rx="112"' : ''} fill="url(#bg)"/>
 <rect width="512" height="512" ${round ? 'rx="112"' : ''} fill="url(#glow)"/>
 <g transform="translate(256 256) scale(${scale}) translate(-256 -256)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="256" cy="256" r="178" stroke="#fff" stroke-opacity=".2" stroke-width="34"/>
-<path d="M256 78A178 178 0 1 1 78 256" stroke="#fff" stroke-width="34"/>
-<circle cx="78" cy="256" r="17" fill="#3DD6C6" stroke="none"/>
-<path d="M170 326V192l86 98 86-98v134" stroke="#fff" stroke-width="44"/>
+<circle cx="256" cy="256" r="178" stroke="#FFF6E2" stroke-opacity=".2" stroke-width="34"/>
+<path d="M256 78A178 178 0 1 1 78 256" stroke="#FFF6E2" stroke-width="34"/>
+<circle cx="78" cy="256" r="17" fill="#2E2013" stroke="none"/>
+<path d="M170 326V192l86 98 86-98v134" stroke="#FFF6E2" stroke-width="44"/>
 </g>
 </svg>`;
 
