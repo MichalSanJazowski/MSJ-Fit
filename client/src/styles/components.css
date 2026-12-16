@@ -475,3 +475,4 @@ msj-player { display: block; flex: 1; min-width: 0; }
 .voice-stop:hover { border-color: var(--accent); }
 .voice-stop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (min-width: 900px) { .voice-stop { bottom: 24px; } }
+[data-style-row][hidden], [data-voice-none][hidden] { display: none !important; }

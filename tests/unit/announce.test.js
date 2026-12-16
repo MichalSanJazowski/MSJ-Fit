@@ -9,9 +9,9 @@ test('plural: polska odmiana gwiazdek', () => {
   assert.deepEqual([1, 2, 4, 5, 12, 14, 22, 25].map(f), ['gwiazdkę', 'gwiazdki', 'gwiazdki', 'gwiazdek', 'gwiazdek', 'gwiazdek', 'gwiazdki', 'gwiazdek']);
 });
 
-test('komunikat: piona od Michała czyta wiadomość, bez emoji', () => {
+test('komunikat: piona od Michała nie jest czytana, zostają gwiazdki; bez emoji', () => {
   const t = celebrationText({ unseen: [{ title: 'Piona od Michała', special: 'proud', stars: 5, icon: '✋' }] });
-  assert.match(t, /^Piona od Michała!/); assert.ok(!/dumny/.test(t));
+  assert.ok(!/Piona|dumny/.test(t));
   assert.match(t, /Zdobywasz pięć gwiazdek\./);
   assert.doesNotMatch(t, /[⭐✋]/u);
 });

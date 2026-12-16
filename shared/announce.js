@@ -49,7 +49,7 @@ export function celebrationSentences(data, levelUp = false) {
   const out = [];
   const proud = data.unseen.filter((a) => a.special === 'proud');
   const badges = data.unseen.filter((a) => a.special !== 'proud');
-  if (proud.length) out.push(`${clean(proud[0].title)}!`);
+  // „Piona od Michała” jest tylko na ekranie i w gwiazdkach — nie czytamy jej na głos (użytkownika to irytowało).
   badges.slice(0, MAX_NAMED).forEach((b) => out.push(BADGE(badgeSpoken(b))));
   const more = badges.length - MAX_NAMED;
   if (more > 0) out.push(more <= MAX_MORE ? MORE(more) : 'I jeszcze wiele innych.');
@@ -60,8 +60,7 @@ export function celebrationSentences(data, levelUp = false) {
 }
 export const celebrationText = (data, levelUp = false) => celebrationSentences(data, levelUp).join(' ');
 
-/** Zdania testowe z ustawień. */
-export const SAMPLE_TEXT = 'Piona od Michała!';
+/** Zdanie po włączeniu powiadomień w ustawieniach. */
 export const VOICE_ON_TEXT = 'Powiadomienia dźwiękowe włączone.';
 
 /**
@@ -71,7 +70,7 @@ export const VOICE_ON_TEXT = 'Powiadomienia dźwiękowe włączone.';
 export function allSentences(gender) {
   const set = new Set();
   const add = (t) => splitSentences(t).forEach((s) => set.add(s));
-  add(SAMPLE_TEXT); add(VOICE_ON_TEXT);
+  add(VOICE_ON_TEXT);
   (gender === 'female' ? ALL_PRAISE_TO_MAN : ALL_PRAISE_TO_WOMAN).forEach(add);
   const names = new Set([...catalog().map((c) => c.title), 'Rekord dystansu', 'Rekord tempa', 'Najdłuższy trening', 'Ruch w szczególny dzień']);
   names.forEach((n) => set.add(BADGE(n)));

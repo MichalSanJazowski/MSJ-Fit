@@ -8,13 +8,14 @@ import { GENRES } from '../music/genres.js';
 import { MEALS, MEAL_ORDER, normalizeMealConfig } from '@shared/nutrition-calc.js';
 import { installBanner, isIos, isStandalone } from '../lib/install.js';
 import { player } from '../music/player.js';
-import { announce, pickPraise, voiceEnabled, rememberVoice, voiceSupported, polishVoice, polishVoices, clipsFor, isMaleVoice, narratorGender, savedNarrator, saveNarrator, stopVoice, VOICE_STYLES, savedVoiceStyle, saveVoiceStyle, savedVoiceName, saveVoiceName, isFemaleVoice } from '../lib/voice.js';
+import { announce, pickPraise, voiceEnabled, rememberVoice, availableStyles, narratorGender, savedNarrator, saveNarrator, stopVoice, VOICE_STYLES, savedVoiceStyle, saveVoiceStyle } from '../lib/voice.js';
 import { ACTIVITY_TYPES } from '@shared/activity.js';
 import { flushQueue, pendingCount } from '../offline.js';
 import { BODY } from '../lib/labels.js';
 import { openBodyPicker } from '../ui/body-picker.js';
 
-const SAMPLE = 'Piona od Michała!';
+/** Próbka głosu: losowy komplement w danym stylu (tylko taki, który ma nagranie). */
+const preview = async (style) => announce(await pickPraise(praiseDemoType(), style), { force: true, style });
 /** Przycisk „losowy komplement”: losuje rodzaj treningu, żeby pokazać pełną różnorodność tekstów. */
 const praiseDemoType = () => ACTIVITY_TYPES[Math.floor(Math.random() * ACTIVITY_TYPES.length)].key;
 
@@ -63,11 +64,9 @@ export default function profile(ctx) {
         <label class="check"><input type="checkbox" id="pf-voice" ${voiceEnabled() ? 'checked' : ''}><span><b>Powiadomienia dźwiękowe</b><br><span class="muted small">Dzwonek i głos lektora przy nowych odznakach, awansie i „pionie od Michała”. Wyłącz, jeśli wolisz ciszę.</span></span></label>
         <div class="field"><label for="pf-narrator">Lektor</label><select class="input" id="pf-narrator">
           ${[['auto', 'Automatycznie — przeciwna do Twojej płci'], ['female', 'Kobieta'], ['male', 'Mężczyzna']].map(([k, l]) => html`<option value="${k}" ${savedNarrator() === k ? 'selected' : ''}>${l}</option>`)}</select></div>
-        <div class="field"><label>Styl głosu — posłuchaj i wybierz</label><div class="stack" id="voice-styles">${Object.entries(VOICE_STYLES).map(([k, s]) => html`<div class="row gap"><button class="btn small" data-voice-style-play="${k}" aria-label="Posłuchaj: ${s.label}">▶</button>
-          <label class="check" style="flex:1"><input type="radio" name="pf-voice-style" value="${k}" ${savedVoiceStyle() === k ? 'checked' : ''}><span><b>${s.label}</b>${s.hint ? html`<br><span class="muted small">${s.hint}</span>` : ''}<span class="chip ok" data-ai="${k}" hidden style="margin-left:6px">🎙 nagrania AI</span></span></label></div>`)}</div></div>
-        <div class="field"><label for="pf-voice-name">Głos lektora</label><select class="input" id="pf-voice-name"></select></div>
-        <div class="row gap wrap"><button class="btn small" data-voice-test>▶ Posłuchaj próbki</button><button class="btn small" data-voice-praise>🏋️ Komplement po treningu</button>
-          ${!voiceSupported() ? html`<span class="small muted">Ta przeglądarka nie obsługuje czytania na głos.</span>` : !polishVoice() ? html`<span class="small muted">Nie znaleziono polskiego głosu — zainstaluj go w ustawieniach systemu (język i mowa).</span>` : ''}</div></section>
+        <div class="field"><label>Styl głosu — posłuchaj i wybierz</label><div class="stack" id="voice-styles"><p class="small muted" data-voice-none hidden>Brak nagrań dla wybranego lektora.</p>${Object.entries(VOICE_STYLES).map(([k, s]) => html`<div class="row gap" data-style-row="${k}" hidden><button class="btn small" data-voice-style-play="${k}" aria-label="Posłuchaj: ${s.label}">▶</button>
+          <label class="check" style="flex:1"><input type="radio" name="pf-voice-style" value="${k}"><span><b>${s.label}</b>${s.hint ? html`<br><span class="muted small">${s.hint}</span>` : ''}</span></label></div>`)}</div></div>
+                <div class="row gap wrap"><button class="btn small" data-voice-praise>🏋️ Komplement po treningu</button></div></section>
 
       <section class="card stack"><h2>Muzyka</h2>
         <div class="field"><label for="pf-genre">Ulubiony gatunek</label><select class="input" id="pf-genre">
@@ -106,26 +105,19 @@ export default function profile(ctx) {
         <p class="tiny muted">Dane produktów: Open Food Facts, licencja ODbL.</p></section>
       <button class="btn block" data-logout>Wyloguj się</button>`.toString();
     $('#appearance-slot', root).append(themePicker());
-    fillVoices();
-    refreshAi();
+    refreshStyles();
     const ib = installBanner({ force: !isStandalone() && isIos() });
     if (ib) $('#install-slot', root).append(ib);
   }
 
-  function refreshAi() {
-    Object.keys(VOICE_STYLES).forEach(async (k) => { const el = root.querySelector(`[data-ai="${k}"]`); if (el) el.hidden = !(await clipsFor(k)); });
+  /** Pokazuje tylko style, które mają nagrania dla wybranego lektora; zaznacza zapisany (albo pierwszy dostępny). */
+  async function refreshStyles() {
+    const ok = await availableStyles();
+    root.querySelectorAll('[data-style-row]').forEach((row) => { row.hidden = !ok.includes(row.dataset.styleRow); });
+    const none = root.querySelector('[data-voice-none]'); if (none) none.hidden = ok.length > 0;
+    const cur = ok.includes(savedVoiceStyle()) ? savedVoiceStyle() : ok[0];
+    root.querySelectorAll('input[name="pf-voice-style"]').forEach((r) => { r.checked = r.value === cur; });
   }
-  function fillVoices() {
-    const sel = root.querySelector('#pf-voice-name');
-    if (!sel) return;
-    const list = polishVoices(); const saved = savedVoiceName();
-    const auto = `<option value="" ${saved ? '' : 'selected'}>Automatycznie — głos ${narratorGender() === 'female' ? 'kobiecy' : 'męski'}</option>`;
-    sel.innerHTML = list.length ? auto + list.map((v) => `<option value="${v.name.replace(/"/g, '&quot;')}" ${saved === v.name ? 'selected' : ''}>${v.name.replace(/Microsoft |Online |\(Natural\)|Polish \(Poland\)/g, '').replace(/[\s-]+/g, ' ').trim()}${isFemaleVoice(v) ? ' — kobiecy' : isMaleVoice(v) ? ' — męski' : ''}</option>`).join('')
-      : '<option>Domyślny głos systemu</option>';
-    sel.disabled = !list.length;
-  }
-  const onVoices = () => { if (root.isConnected) fillVoices(); else window.removeEventListener('msj:voices', onVoices); };
-  window.addEventListener('msj:voices', onVoices);
 
   async function save(patch, msg = 'Zapisano') {
     try { store.setMe(await api.patch('/profile', patch)); toast(msg, 'ok'); } catch (err) { toast(err.code === 'OFFLINE' ? 'Brak połączenia z serwerem' : err.message, 'error'); }
@@ -133,9 +125,8 @@ export default function profile(ctx) {
 
   root.addEventListener('click', async (e) => {
     const sp = e.target.closest('[data-voice-style-play]');
-    if (sp) return void announce(SAMPLE, { force: true, style: sp.dataset.voiceStylePlay });
+    if (sp) return void preview(sp.dataset.voiceStylePlay);
     if (e.target.closest('[data-voice-praise]')) return void pickPraise(praiseDemoType()).then((t) => announce(t, { force: true }));
-    if (e.target.closest('[data-voice-test]')) return void announce(SAMPLE, { force: true });
     if (e.target.closest('[data-change-body]')) return openBodyPicker({ onChange: render });
     if (e.target.closest('[data-save-name]')) return save({ displayName: $('#pf-name', root).value.trim() });
     if (e.target.closest('[data-save-meals]')) {
@@ -182,12 +173,11 @@ export default function profile(ctx) {
     if (e.target.closest('[data-delete]')) return deleteAccount();
     if (e.target.closest('[data-logout]')) return logout();
   });
-  root.addEventListener('change', (e) => {
+  root.addEventListener('change', async (e) => {
     if (e.target.id === 'pf-narrator') {
       saveNarrator(e.target.value);
-      saveVoiceName('');                       // ręcznie wybrany głos przeglądarki mógłby być innej płci niż nowy lektor
-      fillVoices(); refreshAi();
-      announce(SAMPLE, { force: true });
+      await refreshStyles();
+      preview();
     }
     if (e.target.id === 'pf-voice') {
       rememberVoice(e.target.checked);
@@ -197,11 +187,7 @@ export default function profile(ctx) {
     }
     if (e.target.name === 'pf-voice-style') {
       saveVoiceStyle(e.target.value);
-      announce(SAMPLE, { force: true });
-    }
-    if (e.target.id === 'pf-voice-name') {
-      saveVoiceName(e.target.value);
-      announce(SAMPLE, { force: true });
+      preview();
     }
     if (e.target.id === 'pf-genre') {
       const v = e.target.value || null;

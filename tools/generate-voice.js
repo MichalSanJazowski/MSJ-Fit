@@ -4,7 +4,7 @@
 //   node --env-file-if-exists=.env tools/generate-voice.js --list                 # ile zdań i znaków (nic nie wysyła, klucz niepotrzebny)
 //   node --env-file-if-exists=.env tools/generate-voice.js --pack sultry          # wygeneruj jedną paczkę (obie płcie)
 //   node --env-file-if-exists=.env tools/generate-voice.js --pack sultry,whisper --gender female --sample   # tylko 3 zdania na próbę
-//   opcje: --format mp3_44100_32 (domyślnie mp3_44100_64)  --pack a,b,c (domyślnie wszystkie)  --gender female|male  --sample (3 zdania)  --force (nadpisz)  --list
+//   opcje: --format mp3_44100_32 (domyślnie mp3_44100_64)  --pack a,b,c (domyślnie wszystkie)  --gender female|male  --sample (3 zdania)  --sentences "Zdanie 1.|Zdanie 2." (tylko te zdania)  --force (nadpisz)  --list
 //
 // .env (NIGDY nie commitujemy; plik jest w .gitignore):
 //   ELEVENLABS_API_KEY=...                     klucz z elevenlabs.io → Developers → API Keys
@@ -35,7 +35,8 @@ const voiceFor = (gender, pack) => process.env[`ELEVENLABS_VOICE_${gender.toUppe
 const jobs = [];
 for (const pack of packs) for (const gender of genders) {
   let list = allSentences(gender);
-  if (flag('sample')) list = list.slice(0, 3);
+  if (arg('sentences') && arg('sentences') !== true) list = String(arg('sentences')).split('|').map((s) => s.trim()).filter(Boolean);   // tylko podane zdania (np. na próbę nowego głosu)
+  else if (flag('sample')) list = list.slice(0, 3);
   jobs.push({ pack, gender, sentences: list, voice: voiceFor(gender, pack) });
 }
 
