@@ -53,8 +53,8 @@ npm test            # unit tests (node:test)
 ## Avatar
 
 The 3D avatar (three.js, `client/src/components/avatar3d.js`) renders textured human models from
-`client/public/avatars/3d/{male,female}-{slim,athletic,heavy}.glb` (~2.6 MB each: 200k triangles, WebP textures, meshopt
-compression). The "average" body type has no model of its own — it reuses the slim model, 7% wider. If WebGL is unavailable
+`client/public/avatars/3d/{male,female}-{slim,average,athletic,heavy}.glb` (~2.6–3 MB each: 200k triangles, WebP textures, meshopt
+compression). If WebGL is unavailable
 the app falls back to the 72-frame WebP sprite strips in `client/public/avatars/`.
 
 Source models (Meshy GLB, ~45 MB each) live in `Body models/` (git-ignored). To regenerate the web versions after adding or

@@ -4,10 +4,10 @@
 //  • /api/*: NIE przechwytujemy — fallback offline dla dziennika i celów jest w IndexedDB (osobno dla każdego użytkownika
 //    i czyszczony przy wylogowaniu, więc dane nie mieszają się między kontami na wspólnym urządzeniu),
 //  • strumienie audio i zasoby zewnętrzne: NIE cache'ujemy.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `msj-shell-${VERSION}`;
 const RUNTIME = `msj-runtime-${VERSION}`;
-const PRECACHE = ['/', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png'];
+const PRECACHE = ['/', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));

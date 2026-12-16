@@ -1,8 +1,7 @@
 // Render 3D sylwetki w czasie rzeczywistym (three.js). Ładowany leniwie przez <msj-avatar>.
 // Obrót wynika z zegara (performance.now), nie z numeru klatki — dlatego jest płynny przy 60/90/120/144 Hz.
-// Modele: client/public/avatars/3d/{male,female}-{slim,athletic,heavy}.glb — teksturowane postacie (Meshy) zoptymalizowane
+// Modele: client/public/avatars/3d/{male,female}-{slim,average,athletic,heavy}.glb — teksturowane postacie (Meshy) zoptymalizowane
 // przez tools/avatar-generator/optimize-glb.js (siatka ~200 tys. trójkątów, tekstury WebP, kompresja meshopt).
-// Budowa „zwykła” nie ma własnego modelu: to model szczupły poszerzony o AVERAGE_WIDTH.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, BufferAttribute, Mesh, MeshBasicMaterial, HemisphereLight, DirectionalLight, Group, PlaneGeometry,
   CanvasTexture, PMREMGenerator, NeutralToneMapping,
@@ -11,12 +10,11 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-const MODEL_VERSION = 16;              // zmień przy ponownym eksporcie modeli (omija cache service workera)
+const MODEL_VERSION = 18;              // zmień przy ponownym eksporcie modeli (omija cache service workera)
 const HEIGHT_M = 1.78;                 // wysokość modelu w scenie
 const FOV = 17;
 const TURN_SECONDS = 12;
 const MORPH_MS = 450;
-const AVERAGE_WIDTH = 1.07;            // „zwykła” = model szczupły, szerzej w osiach x/z
 
 let supportedCache = null;
 export function webglSupported() {
@@ -73,13 +71,12 @@ const loadFile = (key) => {
 };
 
 /**
- * Wczytuje wariant: { key, geometry, material, sx, release } (sx — mnożnik szerokości względem modelu bazowego).
+ * Wczytuje wariant: { key, geometry, material, sx, release } (sx — mnożnik szerokości, obecnie zawsze 1).
  * `transient` (miniatury): nie zapełnia cache — po użyciu wywołaj release(), co zwolni pamięć GPU.
  */
 export function loadVariant(sex, type, { transient = false } = {}) {
-  const base = type === 'average' ? 'slim' : type;
-  const key = `${sex}-${base}`;
-  const extra = { key: `${sex}-${type}`, sx: type === 'average' ? AVERAGE_WIDTH : 1 };
+  const key = `${sex}-${type}`;
+  const extra = { key, sx: 1 };
   if (!transient || files.has(key)) return loadFile(key).then((f) => ({ ...f, ...extra, release() {} }));
   return parseFile(key).then((f) => ({ ...f, ...extra, release() { disposeEntry(Promise.resolve(f)); } }));
 }

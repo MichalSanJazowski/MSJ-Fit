@@ -5,7 +5,7 @@ import { store } from '../store.js';
 import { go } from '../router.js';
 import { APP_NAME } from '../config.js';
 
-const logo = html`<div class="logo">MSJ <b>Fit</b></div>`;
+const logo = html`<div class="logo"><img src="/icons/icon.svg" alt="" width="84" height="84"><span>MSJ <b>Fit</b></span></div>`;
 
 function fieldError(root, fields = {}) {
   root.querySelectorAll('.field').forEach((f) => {

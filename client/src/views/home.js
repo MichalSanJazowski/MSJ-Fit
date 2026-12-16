@@ -13,6 +13,7 @@ import { weekStart } from '../lib/dates.js';
 import { installBanner } from '../lib/install.js';
 import { activityPanel } from '../ui/activity-panel.js';
 import { openBodyPicker } from '../ui/body-picker.js';
+import { openAvatarViewer } from '../ui/avatar-viewer.js';
 import { achievementsCard } from '../ui/achievements.js';
 import { dayActivitiesCard } from '../ui/day-activities.js';
 import '../components/msj-avatar.js';
@@ -99,6 +100,18 @@ export default function home() {
       }).toString();
     } catch { /* offline — pomijamy wykres */ }
   };
+
+  // Dotknięcie awatara (bez przeciągania — przeciąganie obraca postać) otwiera podgląd na pełnym ekranie.
+  const heroAvatar = $('msj-avatar', root);
+  heroAvatar.tabIndex = 0;
+  let tap = null;
+  heroAvatar.addEventListener('pointerdown', (e) => { tap = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  heroAvatar.addEventListener('pointerup', (e) => {
+    const isTap = tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 6 && performance.now() - tap.t < 500;
+    tap = null;
+    if (isTap) openAvatarViewer();
+  });
+  heroAvatar.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAvatarViewer(); } });
 
   const offs = [
     store.on('date', () => { sw.set(store.selectedDate); load(); loadWeek(); activity.refresh(); }),

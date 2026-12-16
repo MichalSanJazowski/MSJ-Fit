@@ -25,15 +25,18 @@ const QUALITY = flag('quality', 90);     // jakość WebP
 const UV_WEIGHT = flag('uvw', 12);          // jak mocno upraszczanie chroni szwy UV (mniej artefaktów na teksturze)
 const ONLY = (args.find((a) => a.startsWith('--only=')) || '').split('=')[1];
 
-// plik źródłowy (fragment nazwy) → klucz modelu w aplikacji
+// plik źródłowy (fragment nazwy) → klucz modelu w aplikacji. Pliki bez dopasowania (np. stare krótkowłose kobiety) są pomijane.
 const MAP = [
-  [/Athletic_Male/i, 'male-athletic'],
   [/Slim_Male/i, 'male-slim'],
+  [/Average_Male/i, 'male-average'],
+  [/Athletic_Male/i, 'male-athletic'],
   [/Plus_Size_Male/i, 'male-heavy'],
-  [/Athletic_Toned_Female/i, 'female-athletic'],
-  [/Slim_Fitness_Female/i, 'female-slim'],
+  [/Slim_Woman_Long/i, 'female-slim'],
+  [/Average_Woman_Long/i, 'female-average'],
+  [/Muscular_Athletic_Female/i, 'female-athletic'],   // zastąpił Athletic_Woman_Long (pliki z tą nazwą są pomijane)
   [/Plus_Size_Female/i, 'female-heavy'],
 ];
+const done = new Set();   // ten sam model bywa w folderze dwa razy (różne nazwy) — przetwarzamy raz
 
 await Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
@@ -93,6 +96,8 @@ for (const file of fs.readdirSync(SRC).filter((f) => f.toLowerCase().endsWith('.
   if (!hit) { console.warn('pominięto (brak mapowania):', file); continue; }
   const key = hit[1];
   if (ONLY && key !== ONLY) continue;
+  if (done.has(key)) { console.log(`pominięto duplikat ${key}:`, file); continue; }
+  done.add(key);
   const t0 = Date.now();
   const doc = await io.read(path.join(SRC, file));
   const root = doc.getRoot();

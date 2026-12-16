@@ -37,9 +37,9 @@ const routes = [
 const NAV = [['/', 'Start', 'home'], ['/diary', 'Dziennik', 'book'], null, ['/stats', 'Statystyki', 'chart'], ['/goals', 'Cele', 'target']];
 const app = $('#app');
 app.innerHTML = html`
-  <header class="topbar"><msj-player hidden></msj-player><span class="brand">MSJ <b>Fit</b></span><span class="spacer"></span>
+  <header class="topbar"><msj-player hidden></msj-player><span class="brand"><img class="brand-mark" src="/icons/icon.svg" alt="" width="28" height="28"><span>MSJ <b>Fit</b></span></span><span class="spacer"></span>
     <a class="icon-btn" href="/profile" aria-label="Profil i ustawienia">${icon('user')}</a></header>
-  <aside class="sidenav" aria-label="Menu główne"><div class="brand">MSJ <b>Fit</b></div>
+  <aside class="sidenav" aria-label="Menu główne"><div class="brand"><img class="brand-mark" src="/icons/icon.svg" alt="" width="28" height="28"><span>MSJ <b>Fit</b></span></div>
     <button class="navlink sidenav-add" data-open-add-menu>${icon('plus', 20)} Dodaj</button>
     ${NAV.filter(Boolean).map(([href, label, ic]) => html`<a href="${href}" data-nav="${href}">${icon(ic)} ${label}</a>`)}
     <span class="spacer"></span><a href="/profile" data-nav="/profile">${icon('user')} Profil</a></aside>
