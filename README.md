@@ -5,7 +5,7 @@ barcode scanner, statistics, goals and weight tracking, activity tracking (manua
 and offline support. The UI is in Polish.
 
 **Stack:** frontend — vanilla JS (ES modules) + Web Components + Vite · backend — Node.js + Express 5 ·
-database — PostgreSQL 16 (`pg_trgm`, `unaccent`, `citext`); local development uses PGlite, so no Docker is required.
+database — PostgreSQL 16 (`pg_trgm`, `unaccent`, `citext`); local development uses an installed PostgreSQL (or the embedded PGlite, so no Docker is required).
 
 ## Architecture
 
@@ -25,8 +25,10 @@ calculation logic is shared and unit-tested; SQL migrations live in `server/db/m
 
 ```bash
 npm run install:all
-npm run dev                     # PGlite database (no Docker) + API on :3000 + Vite on :5173
-npm run seed:basic && npm run seed:dev   # in a second terminal, while dev:db is running
+npm run dev                     # API on :3000 + Vite on :5173 (needs a running PostgreSQL, see DATABASE_URL in .env)
+npm run migrate && npm run seed:basic && npm run seed:dev   # first run only
+# No PostgreSQL installed? Use `npm run dev:pglite` (embedded PGlite on :5432, needs DB_POOL_MAX=1;
+# migrations and basic foods are applied automatically).
 ```
 
 Create a `.env` file in the project root (see [Environment variables](#environment-variables)); at minimum set
@@ -35,8 +37,10 @@ manually use `npm run migrate`.
 
 Demo account (after `seed:dev`): `demo@msjfit.local` / `demo-haslo-12345`.
 
-To use a real PostgreSQL instead of PGlite: `docker compose up -d db`, then set
-`DATABASE_URL=postgres://msjfit:msjfit@localhost:5432/msjfit` in `.env` and remove `DB_POOL_MAX`.
+Any PostgreSQL works: a local install (`createdb msjfit`, `DATABASE_URL=postgres://postgres:<password>@127.0.0.1:5432/msjfit`, URL-encode
+special characters in the password, e.g. `@` → `%40`) or Docker (`docker compose up -d db`,
+`DATABASE_URL=postgres://msjfit:msjfit@localhost:5432/msjfit`). The PGlite fallback (`npm run dev:pglite`) needs port 5432
+free and `DB_POOL_MAX=1`.
 
 Music: Radio Browser works without any key. For Jamendo set `VITE_JAMENDO_CLIENT_ID` (non-commercial use only).
 
@@ -48,10 +52,20 @@ npm test            # unit tests (node:test)
 
 ## Avatar
 
-Body types (ectomorph / average / mesomorph / endomorph, female and male) are 72-frame WebP sprite strips in
-`client/public/avatars/`, rendered from the MakeHuman base mesh (CC0). To regenerate them run
-`node tools/avatar-generator/build-avatars.js` (it downloads the source assets into `tools/avatar-generator/.cache` and
-requires `sharp`). Users can change their body type from the Home screen (button under the avatar) or from Profile.
+The 3D avatar (three.js, `client/src/components/avatar3d.js`) renders textured human models from
+`client/public/avatars/3d/{male,female}-{slim,athletic,heavy}.glb` (~2.6 MB each: 200k triangles, WebP textures, meshopt
+compression). The "average" body type has no model of its own — it reuses the slim model, 7% wider. If WebGL is unavailable
+the app falls back to the 72-frame WebP sprite strips in `client/public/avatars/`.
+
+Source models (Meshy GLB, ~45 MB each) live in `Body models/` (git-ignored). To regenerate the web versions after adding or
+replacing a source model:
+
+```bash
+node tools/avatar-generator/optimize-glb.js            # all models; options: --tris=200000 --color=2048 --normal=2048 --uvw=12 --only=male-slim
+```
+
+Then bump `MODEL_VERSION` in `avatar3d.js` to bypass the service-worker cache. Users can change their body type from the
+Home screen (button under the avatar) or from Profile.
 
 ## Product data
 
@@ -82,7 +96,7 @@ by e-mail shortly before.
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string (omit for local PGlite) |
+| `DATABASE_URL` | PostgreSQL connection string (for PGlite use the URL printed by `dev:pglite`) |
 | `DB_POOL_MAX`, `DB_IDLE_MS` | Connection pool size / idle timeout (PGlite: `DB_POOL_MAX=1`) |
 | `SESSION_SECRET` | Secret for signing sessions (required) |
 | `ENCRYPTION_KEY` | Optional; encrypts stored Garmin API keys (falls back to `SESSION_SECRET`) |

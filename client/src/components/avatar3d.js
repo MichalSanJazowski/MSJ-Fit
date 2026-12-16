@@ -1,65 +1,22 @@
 // Render 3D sylwetki w czasie rzeczywistym (three.js). Ładowany leniwie przez <msj-avatar>.
 // Obrót wynika z zegara (performance.now), nie z numeru klatki — dlatego jest płynny przy 60/90/120/144 Hz.
-// Modele: client/public/avatars/3d/*.bin (generuje tools/avatar-generator/export-meshes.js).
+// Modele: client/public/avatars/3d/{male,female}-{slim,athletic,heavy}.glb — teksturowane postacie (Meshy) zoptymalizowane
+// przez tools/avatar-generator/optimize-glb.js (siatka ~200 tys. trójkątów, tekstury WebP, kompresja meshopt).
+// Budowa „zwykła” nie ma własnego modelu: to model szczupły poszerzony o AVERAGE_WIDTH.
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, BufferGeometry, BufferAttribute, Mesh, MeshStandardMaterial, MeshBasicMaterial,
-  HemisphereLight, DirectionalLight, Group, PlaneGeometry, CanvasTexture, PMREMGenerator, NeutralToneMapping, Color,
+  WebGLRenderer, Scene, PerspectiveCamera, BufferAttribute, Mesh, MeshBasicMaterial, HemisphereLight, DirectionalLight, Group, PlaneGeometry,
+  CanvasTexture, PMREMGenerator, NeutralToneMapping,
 } from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-const MODEL_VERSION = 11;               // zmień przy ponownym eksporcie siatek (omija cache service workera)
+const MODEL_VERSION = 16;              // zmień przy ponownym eksporcie modeli (omija cache service workera)
 const HEIGHT_M = 1.78;                 // wysokość modelu w scenie
 const FOV = 17;
-const HAIR_COLOR = { male: '#33221a', female: '#5c3519' };
 const TURN_SECONDS = 12;
-const MORPH_MS = 650;
-
-// Strefy ubrania liczone na poziomie piksela (te same reguły co w generatorze: wysokość względem wzrostu, szerokość w dm).
-const lin = (hex) => new Color(hex);                                 // Color(hex) → przestrzeń liniowa (three zarządza kolorami)
-function clothingMaterial(female) {
-  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.56, metalness: 0, envMapIntensity: 0.85 });
-  const uniforms = {
-    uH: { value: 17.5 }, uFemale: { value: female ? 1 : 0 },
-    uShorts: { value: lin('#212431') }, uTop: { value: lin('#7C5CFF') }, uShoe: { value: lin('#EEF0F6') }, uSole: { value: lin('#2A2D36') },
-  };
-  m.userData.uniforms = uniforms;
-  m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uniforms);
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aArm;\nvarying vec3 vObj;\nvarying float vArm;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position; vArm = aArm;');
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vObj;\nvarying float vArm;\nuniform float uH; uniform float uFemale;\nuniform vec3 uShorts; uniform vec3 uTop; uniform vec3 uShoe; uniform vec3 uSole;')
-      .replace('#include <color_fragment>', `#include <color_fragment>
-      float cloth = 0.0;
-      {
-        float f = vObj.y;
-        float ax = abs(vObj.x) * uH;
-        float body = 1.0 - smoothstep(0.3, 0.7, vArm);
-        float waist = mix(0.575, 0.545, uFemale);
-        float hem = mix(0.36, 0.405, uFemale);
-        float w = 0.0035;
-        float shorts = smoothstep(hem - w, hem + w, f) * (1.0 - smoothstep(waist - w, waist + w, f)) * body;
-        // Top sportowy: dekolt łukiem (opada w środku, rośnie ku ramiączkom), otwory na ramiona od f=0.70.
-        float neck = mix(0.742, 0.842, smoothstep(0.62, 1.0, ax));
-        float armhole = mix(1.95, 1.47, smoothstep(0.69, 0.72, f));
-        float top = uFemale * body * smoothstep(0.645 - w, 0.645 + w, f) * (1.0 - smoothstep(neck - w, neck + w, f)) * (1.0 - smoothstep(armhole - 0.06, armhole + 0.06, ax));
-        top *= 1.0 - smoothstep(0.86, 0.9, ax) * (1.0 - smoothstep(0.845, 0.875, f)) * 0.0;
-        float shoe = 1.0 - smoothstep(0.036 - 0.003, 0.036 + 0.003, f);
-        float sole = 1.0 - smoothstep(0.0085 - 0.002, 0.0085 + 0.002, f);
-        diffuseColor.rgb = mix(diffuseColor.rgb, uShorts, shorts);
-        diffuseColor.rgb = mix(diffuseColor.rgb, uTop, clamp(top, 0.0, 1.0));
-        diffuseColor.rgb = mix(diffuseColor.rgb, uShoe, shoe);
-        diffuseColor.rgb = mix(diffuseColor.rgb, uSole, sole);
-        cloth = clamp(shorts + top + shoe, 0.0, 1.0);
-      }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n      roughnessFactor = mix(roughnessFactor, 0.88, cloth);');
-  };
-  m.customProgramCacheKey = () => (female ? 'avatar-f' : 'avatar-m');
-  return m;
-}
-
-const srgbToLinear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const MORPH_MS = 450;
+const AVERAGE_WIDTH = 1.07;            // „zwykła” = model szczupły, szerzej w osiach x/z
 
 let supportedCache = null;
 export function webglSupported() {
@@ -70,41 +27,61 @@ export function webglSupported() {
 }
 
 // ---------- modele ----------
-const variants = new Map();
-/** Wczytuje i dekoduje wariant: { pos, col (linear), arm, idx, hairPos, hairIdx, H }. */
-export function loadVariant(sex, type) {
-  const key = `${sex}-${type}`;
-  if (!variants.has(key)) {
-    variants.set(key, fetch(`/avatars/3d/${key}.bin?v=${MODEL_VERSION}`).then(async (res) => {
-      if (!res.ok) throw new Error(`Model ${key}: HTTP ${res.status}`);
-      const buf = await res.arrayBuffer();
-      const h = new Uint32Array(buf, 0, 6);
-      if (h[0] !== 0x33445641) throw new Error('Zły format modelu');
-      const [, nV, nI, nHV, nHI] = h;
-      const H = new Float32Array(buf, 20, 1)[0];
-      const pad4 = (n) => (4 - (n % 4)) % 4;
-      let o = 24;
-      const pos = new Float32Array(buf, o, nV * 3); o += nV * 12;
-      const col8 = new Uint8Array(buf, o, nV * 3); o += nV * 3 + pad4(nV * 3);
-      const arm8 = new Uint8Array(buf, o, nV); o += nV + pad4(nV);
-      const idx = new Uint16Array(buf, o, nI); o += nI * 2 + pad4(nI * 2);
-      const hairPos = new Float32Array(buf, o, nHV * 3); o += nHV * 12;
-      const hairIdx = new Uint16Array(buf, o, nHI);
-      const lut = Float32Array.from({ length: 256 }, (_, i) => srgbToLinear(i / 255));
-      const col = new Float32Array(nV * 3);
-      for (let i = 0; i < col.length; i++) col[i] = lut[col8[i]];
-      return { pos, col, arm: Float32Array.from(arm8), idx, hairPos, hairIdx, H };
-    }).catch((e) => { variants.delete(key); throw e; }));
-  }
-  return variants.get(key);
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+// Pamięć GPU: jeden model to ~25 MB tekstur, więc w cache trzymamy tylko ostatnie MAX_CACHED (hero), a miniatury ładują
+// modele „na chwilę” i zwalniają je zaraz po wyrenderowaniu.
+const MAX_CACHED = 2;
+const files = new Map();      // klucz pliku → Promise<{ geometry, material }> (kolejność = ostatnie użycie)
+
+const disposeEntry = (p) => p.then(({ geometry, material }) => {
+  geometry.dispose();
+  for (const v of Object.values(material)) if (v?.isTexture) v.dispose();
+  material.dispose();
+}, () => {});
+
+async function parseFile(key) {
+  const res = await fetch(`/avatars/3d/${key}.glb?v=${MODEL_VERSION}`);
+  if (!res.ok) throw new Error(`Model ${key}: HTTP ${res.status}`);
+  const gltf = await loader.parseAsync(await res.arrayBuffer(), '');
+  let mesh = null;
+  gltf.scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
+  if (!mesh) throw new Error(`Model ${key}: brak siatki`);
+  const { material, geometry } = mesh;
+  // Siatka jest skwantyzowana (int16): skala i przesunięcie siedzą w węźle sceny — wypiekamy je w geometrii (float).
+  gltf.scene.updateMatrixWorld(true);
+  const p = geometry.getAttribute('position');
+  const f = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) { f[i * 3] = p.getX(i); f[i * 3 + 1] = p.getY(i); f[i * 3 + 2] = p.getZ(i); }
+  geometry.setAttribute('position', new BufferAttribute(f, 3));
+  geometry.applyMatrix4(mesh.matrixWorld);
+  geometry.computeBoundingBox();
+  for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) if (material[k]) material[k].anisotropy = 8;
+  material.envMapIntensity = 0.9;        // połysk skóry z oryginalnej mapy chropowatości (bez sztucznego ograniczania)
+  return { geometry, material };
 }
 
-function hairGeometry(v) {
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(v.hairPos, 3));
-  g.setIndex(new BufferAttribute(v.hairIdx, 1));
-  g.computeVertexNormals();
-  return g;
+const loadFile = (key) => {
+  if (files.has(key)) { const p = files.get(key); files.delete(key); files.set(key, p); return p; }   // odśwież kolejność
+  const p = parseFile(key).catch((e) => { files.delete(key); throw e; });
+  files.set(key, p);
+  while (files.size > MAX_CACHED) {
+    const [k, old] = files.entries().next().value;
+    files.delete(k);
+    disposeEntry(old);
+  }
+  return p;
+};
+
+/**
+ * Wczytuje wariant: { key, geometry, material, sx, release } (sx — mnożnik szerokości względem modelu bazowego).
+ * `transient` (miniatury): nie zapełnia cache — po użyciu wywołaj release(), co zwolni pamięć GPU.
+ */
+export function loadVariant(sex, type, { transient = false } = {}) {
+  const base = type === 'average' ? 'slim' : type;
+  const key = `${sex}-${base}`;
+  const extra = { key: `${sex}-${type}`, sx: type === 'average' ? AVERAGE_WIDTH : 1 };
+  if (!transient || files.has(key)) return loadFile(key).then((f) => ({ ...f, ...extra, release() {} }));
+  return parseFile(key).then((f) => ({ ...f, ...extra, release() { disposeEntry(Promise.resolve(f)); } }));
 }
 
 // ---------- scena ----------
@@ -130,14 +107,13 @@ function createStage(canvas) {
   const pmrem = new PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
-  scene.environmentIntensity = 0.5;
+  scene.environmentIntensity = 0.6;
   pmrem.dispose();
 
-  scene.add(new HemisphereLight(0xffffff, 0x8a93ad, 0.45));
-  const key = new DirectionalLight(0xfff1e3, 2.3); key.position.set(-1.1, 1.8, 2.4); scene.add(key);
-  const fill = new DirectionalLight(0xcfe0ff, 0.7); fill.position.set(2.0, 0.6, 1.2); scene.add(fill);
-  const rim = new DirectionalLight(0xb9a6ff, 2.1); rim.position.set(1.4, 1.2, -2.4); scene.add(rim);
-  const rim2 = new DirectionalLight(0xffffff, 1.0); rim2.position.set(-1.6, 0.9, -1.8); scene.add(rim2);
+  scene.add(new HemisphereLight(0xffffff, 0x8a93ad, 0.55));
+  const key = new DirectionalLight(0xfff1e3, 1.5); key.position.set(-1.1, 1.8, 2.4); scene.add(key);
+  const fill = new DirectionalLight(0xcfe0ff, 0.5); fill.position.set(2.0, 0.6, 1.2); scene.add(fill);
+  const rim = new DirectionalLight(0xb9a6ff, 1.2); rim.position.set(1.4, 1.2, -2.4); scene.add(rim);
 
   const camera = new PerspectiveCamera(FOV, 0.5, 0.1, 50);
   const dist = (HEIGHT_M * 0.5 * 1.07) / Math.tan((FOV * Math.PI) / 360);
@@ -151,67 +127,44 @@ function createStage(canvas) {
   const turntable = new Group();
   turntable.scale.setScalar(HEIGHT_M);
   scene.add(turntable);
-  const skinMat = { male: clothingMaterial(false), female: clothingMaterial(true) };
-  const hairMat = new MeshStandardMaterial({ color: new Color(HAIR_COLOR.male), roughness: 0.72, metalness: 0 });
-  const body = new Mesh(new BufferGeometry(), skinMat.male);
-  const hair = new Mesh(new BufferGeometry(), hairMat);
-  body.frustumCulled = hair.frustumCulled = false;
-  turntable.add(body, hair);
+  const body = new Mesh();
+  body.frustumCulled = false;
+  turntable.add(body);
 
   let current = null; // { sex, type, v }
+  let pop = null;     // krótka animacja szerokości po zmianie budowy
   const setSize = (w, h, dpr) => { renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
-
-  function bodyGeometry(v, pos) {
-    const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(pos, 3));
-    g.setAttribute('color', new BufferAttribute(v.col, 3));
-    g.setAttribute('aArm', new BufferAttribute(Float32Array.from(v.arm), 1));
-    g.setIndex(new BufferAttribute(v.idx, 1));
-    g.computeVertexNormals();
-    return g;
-  }
 
   /** Ustawia wariant natychmiast. */
   function setVariant(sex, type, v) {
-    body.geometry.dispose(); hair.geometry.dispose();
-    body.geometry = bodyGeometry(v, Float32Array.from(v.pos));
-    hair.geometry = hairGeometry(v);
-    hairMat.color.set(HAIR_COLOR[sex]);
-    body.material = skinMat[sex];
-    body.material.userData.uniforms.uH.value = v.H;
+    body.geometry = v.geometry;
+    body.material = v.material;
+    body.scale.set(v.sx, 1, v.sx);
+    shadow.scale.setScalar(0.8 + v.sx * 0.25);
     current = { sex, type, v };
-    morph = null;
+    pop = null;
   }
 
-  // Płynne przejście między budowami (ta sama topologia: interpolujemy pozycje i kolory).
-  let morph = null;
+  // Zmiana budowy: nowy model od razu, ale jego szerokość „dochodzi” z poprzedniej (bez skoku).
   function morphTo(sex, type, v) {
-    if (!current || current.sex !== sex) return setVariant(sex, type, v);
-    morph = { from: Float32Array.from(body.geometry.getAttribute('position').array), fromCol: Float32Array.from(body.geometry.getAttribute('color').array), fromArm: Float32Array.from(body.geometry.getAttribute('aArm').array), to: v, start: performance.now(), swappedHair: false, sex, type };
+    const from = body.scale.x;
+    setVariant(sex, type, v);
+    pop = { from, to: v.sx, start: performance.now() };
+    body.scale.set(from, 1, from);
   }
   function stepMorph(now) {
-    if (!morph) return false;
-    const t = Math.min(1, (now - morph.start) / MORPH_MS);
-    const e = t * t * (3 - 2 * t);
-    const pos = body.geometry.getAttribute('position');
-    const col = body.geometry.getAttribute('color');
-    const arm = body.geometry.getAttribute('aArm');
-    for (let i = 0; i < arm.array.length; i++) arm.array[i] = morph.fromArm[i] + (morph.to.arm[i] - morph.fromArm[i]) * e;
-    arm.needsUpdate = true;
-    body.material.userData.uniforms.uH.value += (morph.to.H - body.material.userData.uniforms.uH.value) * 0.2;
-    for (let i = 0; i < pos.array.length; i++) {
-      pos.array[i] = morph.from[i] + (morph.to.pos[i] - morph.from[i]) * e;
-      col.array[i] = morph.fromCol[i] + (morph.to.col[i] - morph.fromCol[i]) * e;
-    }
-    pos.needsUpdate = true; col.needsUpdate = true;
-    body.geometry.computeVertexNormals();
-    if (t >= 0.5 && !morph.swappedHair) { hair.geometry.dispose(); hair.geometry = hairGeometry(morph.to); morph.swappedHair = true; }
-    if (t >= 1) { current = { sex: morph.sex, type: morph.type, v: morph.to }; morph = null; return false; }
+    if (!pop) return false;
+    const t = Math.min(1, (now - pop.start) / MORPH_MS);
+    const e = 1 - (1 - t) ** 3;
+    const w = pop.from + (pop.to - pop.from) * e;
+    body.scale.set(w, 1, w);
+    if (t >= 1) { pop = null; return false; }
     return true;
   }
 
   function dispose() {
-    body.geometry.dispose(); hair.geometry.dispose(); skinMat.male.dispose(); skinMat.female.dispose(); hairMat.dispose(); shadow.material.map.dispose(); shadow.material.dispose(); shadow.geometry.dispose();
+    // geometria i materiały modeli są wspólne (cache) — nie zwalniamy ich tutaj
+    shadow.material.map.dispose(); shadow.material.dispose(); shadow.geometry.dispose();
     envTex.dispose(); renderer.dispose(); renderer.forceContextLoss?.();
   }
 
@@ -219,7 +172,7 @@ function createStage(canvas) {
     renderer, setSize, setVariant, morphTo, stepMorph, dispose,
     render(yaw) { turntable.rotation.y = yaw; renderer.render(scene, camera); },
     get current() { return current; },
-    get morphing() { return Boolean(morph); },
+    get morphing() { return Boolean(pop); },
   };
 }
 
@@ -322,13 +275,15 @@ export function renderThumb(sex, type, { width = 56, yawDeg = 20 } = {}) {
   const key = `${sex}-${type}-${width}-${yawDeg}-${Math.round(window.devicePixelRatio || 1)}`;
   if (!thumbCache.has(key)) {
     const job = thumbChain.then(async () => {
-      const v = await loadVariant(sex, type);
+      const v = await loadVariant(sex, type, { transient: true });
       thumbStage ||= createStage(null);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       thumbStage.setSize(width, width * 2, dpr);
       thumbStage.setVariant(sex, type, v);
       thumbStage.render((yawDeg * Math.PI) / 180);
-      return thumbStage.renderer.domElement.toDataURL('image/png');
+      const url = thumbStage.renderer.domElement.toDataURL('image/png');
+      v.release();
+      return url;
     });
     thumbChain = job.catch(() => {});                       // błąd jednej miniatury nie zatrzymuje kolejki
     thumbCache.set(key, job.catch((e) => { thumbCache.delete(key); throw e; }));

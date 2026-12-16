@@ -3,6 +3,7 @@ dist/
 .env
 .env.*
 !.env.example
+.env.example
 data/off-dump/        # zrzut Open Food Facts (kilka GB) — nie trafia do repo
 *.raw
 *.bin
@@ -11,5 +12,9 @@ data/off-dump/        # zrzut Open Food Facts (kilka GB) — nie trafia do repo
 .wrangler/
 playwright-report/
 test-results/
+SPEC.md
 
 tools/avatar-generator/.cache/
+
+# Źródłowe modele postaci (Meshy, ~270 MB) — do web generujemy je skryptem tools/avatar-generator/optimize-glb.js
+Body models/
