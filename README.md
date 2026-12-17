@@ -136,7 +136,7 @@ output directory `dist`, variables `API_ORIGIN` and `PROXY_SECRET`). Run migrati
 
 Import the repo, set **Root Directory** to `client` (keep "Include source files outside of the Root Directory" enabled — `shared/` lives above it).
 Framework preset Vite; build and output come from `client/vercel.json` (`npm run build` → `dist`). The same file carries the security headers
-(equivalent of `client/public/_headers`) and the SPA fallback. `client/api/[...path].js` is the `/api/*` proxy (equivalent of the Cloudflare function).
+(equivalent of `client/public/_headers`) and the SPA fallback. `client/api/proxy.js` (reached through a rewrite) is the `/api/*` proxy (equivalent of the Cloudflare function).
 Project env vars: `API_ORIGIN` (e.g. `https://msj-fit-api.onrender.com`) and `PROXY_SECRET` (same value as on the backend); set the backend's `APP_ORIGIN` to the Vercel URL.
 
 ### Backend on Vercel (instead of Render)

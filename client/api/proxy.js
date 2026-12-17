@@ -1,4 +1,4 @@
-// Przekaźnik /api/* → backend (Vercel Function; odpowiednik client/functions/api/[[path]].js z Cloudflare Pages).
+// Przekaźnik /api/* → backend (Vercel Function, wywoływana rewrite'em z client/vercel.json — katalog [...path] nie łapał ścieżek wielosegmentowych; odpowiednik client/functions/api/[[path]].js z Cloudflare Pages).
 // Przeglądarka widzi frontend i API pod jednym adresem (ciasteczko sesji działa na iOS/Safari), a backend dostaje X-Proxy-Secret.
 // Zmienne środowiskowe projektu: API_ORIGIN (np. https://msj-fit-api.onrender.com), PROXY_SECRET (to samo co na backendzie).
 export const config = { runtime: 'nodejs' };
