@@ -31,6 +31,8 @@ export class MusicPlayer extends EventTarget {
   #fadeDone = null;
   #raf = 0;
   #lastT = 0;
+  #duckLevel = 1;     // przyciszenie na czas mówienia lektora (1 = bez przyciszenia)
+  #duckTarget = 1;
 
   constructor() {
     super();
@@ -62,7 +64,13 @@ export class MusicPlayer extends EventTarget {
   get track() { return this.provider.current(); }
   #emit() { this.dispatchEvent(new Event('state')); }
 
-  #targetGain() { return this.muted ? 0 : this.volume * this.volume; }
+  #targetGain() { return this.muted ? 0 : this.volume * this.volume * this.#duckLevel; }
+
+  /** Przycisza muzykę (np. gdy mówi lektor) i płynnie ją przywraca. Na iOS (brak programowej głośności) nic nie robi. */
+  duck(on, level = 0.2) {
+    this.#duckTarget = on ? level : 1;
+    if (this.volumeSupported) this.#animate();
+  }
 
   #applyVolume() {
     if (this.volumeSupported) this.audio.volume = Math.min(1, Math.max(0, this.#gain * this.#fade));
@@ -77,10 +85,13 @@ export class MusicPlayer extends EventTarget {
       this.#raf = 0;
       const dt = Math.min(0.1, (now - this.#lastT) / 1000);
       this.#lastT = now;
+      this.#duckLevel += (this.#duckTarget - this.#duckLevel) * (1 - Math.exp(-dt / 0.3));   // wolniej niż suwak: miękkie wejście i powrót
+      const duckBusy = Math.abs(this.#duckTarget - this.#duckLevel) >= 0.003;
+      if (!duckBusy) this.#duckLevel = this.#duckTarget;
       const target = this.#targetGain();
       this.#gain += (target - this.#gain) * (1 - Math.exp(-dt / 0.07));
       if (Math.abs(target - this.#gain) < 0.0005) this.#gain = target;
-      let busy = this.#gain !== target;
+      let busy = this.#gain !== target || duckBusy;
       if (this.#fadeMs) {
         const t = Math.min(1, (now - this.#fadeStart) / this.#fadeMs);
         this.#fade = this.#fadeFrom + (this.#fadeTo - this.#fadeFrom) * t;

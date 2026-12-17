@@ -4,6 +4,7 @@
 import { store } from '../store.js';
 import { splitSentences } from '@shared/announce.js';
 import { workoutPraise } from '@shared/praise.js';
+import { player } from '../music/player.js';
 
 const LS = 'msj.voice';
 export const voiceEnabled = () => {
@@ -136,6 +137,7 @@ export const isSpeaking = () => speaking > 0;
 /** Pływający przycisk „Zatrzymaj”, widoczny w każdym widoku, dopóki lektor mówi (oraz klawisz Esc). */
 function syncPill() {
   window.dispatchEvent(new Event('msj:voice-state'));
+  player.duck(speaking > 0);   // muzyka ciszej, dopóki mówi lektor
   if (speaking > 0 && !pill) {
     pill = document.createElement('button');
     pill.type = 'button'; pill.className = 'voice-stop';

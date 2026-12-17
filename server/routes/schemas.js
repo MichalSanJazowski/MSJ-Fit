@@ -9,7 +9,7 @@ export const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data w formacie 
 }, 'Nieprawidłowa data');
 
 export const email = z.string().trim().toLowerCase().max(200).email('Podaj poprawny adres e-mail');
-export const password = z.string().min(10, 'Hasło musi mieć co najmniej 10 znaków').max(200);
+export const password = z.string().min(6, 'Hasło musi mieć co najmniej 6 znaków').max(200);
 
 export const sex = z.enum(['female', 'male'], 'Wybierz płeć');
 export const bodyType = z.enum(BODY_TYPES);

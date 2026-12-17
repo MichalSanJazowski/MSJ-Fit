@@ -68,7 +68,7 @@ export function register() {
     <form class="card stack" novalidate>
       ${input('displayName', 'Imię', 'text', 'autocomplete="given-name" maxlength="50"')}
       ${input('email', 'E-mail', 'email', 'autocomplete="email" inputmode="email"')}
-      ${input('password', 'Hasło (min. 10 znaków)', 'password', 'autocomplete="new-password" minlength="10"')}
+      ${input('password', 'Hasło (min. 6 znaków)', 'password', 'autocomplete="new-password" minlength="6"')}
       <div class="form-error" role="alert"></div>
       <button class="btn primary block" type="submit">Utwórz konto</button>
     </form>
@@ -99,7 +99,7 @@ export function reset(ctx) {
   const root = el(html`<div class="page auth-card">${logo}
     <form class="card stack" novalidate>
       <p>Ustaw nowe hasło.</p>
-      ${input('password', 'Nowe hasło (min. 10 znaków)', 'password', 'autocomplete="new-password" minlength="10"')}
+      ${input('password', 'Nowe hasło (min. 6 znaków)', 'password', 'autocomplete="new-password" minlength="6"')}
       <div class="form-error" role="alert"></div>
       <button class="btn primary block" type="submit">Zapisz hasło</button>
     </form></div>`);
