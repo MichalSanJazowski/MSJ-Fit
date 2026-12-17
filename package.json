@@ -20,7 +20,7 @@
     "import:off-api": "npm run import:off-api --prefix server --",
     "import:brands": "npm run import:brands --prefix server --",
     "seed:dev": "npm run seed:dev --prefix server",
-    "test": "node --test tests/unit/",
+    "test": "node --test \"tests/unit/*.test.js\"",
     "voice:list": "node --env-file-if-exists=.env tools/generate-voice.js --list",
     "voice:generate": "node --env-file-if-exists=.env tools/generate-voice.js"
   },
