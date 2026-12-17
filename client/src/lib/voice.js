@@ -14,23 +14,24 @@ export const voiceEnabled = () => {
 };
 export const rememberVoice = (on) => localStorage.setItem(LS, on ? '1' : '0');
 
-/** Płeć lektora: wybrana w ustawieniach, a „automatycznie” = przeciwna do płci użytkownika (kobieta do mężczyzny, mężczyzna do kobiety). */
-export const savedNarrator = () => { const n = localStorage.getItem('msj.narrator'); return n === 'female' || n === 'male' ? n : 'auto'; };
-export const saveNarrator = (n) => (n === 'female' || n === 'male' ? localStorage.setItem('msj.narrator', n) : localStorage.removeItem('msj.narrator'));
+/** Płeć lektora: domyślnie mężczyzna (dla wszystkich); w ustawieniach można wybrać kobietę albo „automatycznie” = przeciwną do płci użytkownika. */
+export const savedNarrator = () => { const n = localStorage.getItem('msj.narrator'); return n === 'female' || n === 'auto' ? n : 'male'; };
+export const saveNarrator = (n) => (n === 'female' || n === 'auto' ? localStorage.setItem('msj.narrator', n) : localStorage.removeItem('msj.narrator'));
 export const narratorGender = () => { const n = savedNarrator(); return n !== 'auto' ? n : store.profile?.sex === 'female' ? 'male' : 'female'; };
 
-/** Dwa miękkie dźwięki (WebAudio, bez plików). */
+/** Delikatne „kliknięcie” przed komplementem (WebAudio, bez plików): krótki, cichy, matowy szum. */
 function chime() {
   try {
     ctx ||= new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();
-    const t0 = ctx.currentTime;
-    [[659.25, 0], [880, 0.14]].forEach(([f, dt]) => {
-      const o = ctx.createOscillator(); const g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(0.18, t0 + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.5);
-      o.connect(g).connect(ctx.destination); o.start(t0 + dt); o.stop(t0 + dt + 0.55);
-    });
+    const len = Math.floor(ctx.sampleRate * 0.035);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+    const g = ctx.createGain(); g.gain.value = 0.12;
+    src.connect(lp).connect(g).connect(ctx.destination); src.start();
   } catch { /* brak audio */ }
 }
 
@@ -163,7 +164,7 @@ export function announce(text, { force = false, bell = true, style: styleKey, qu
       if (my !== epoch) return;                              // w międzyczasie ktoś kliknął „Zatrzymaj”
       speaking += 1; syncPill();
       try {
-        if (bell) { chime(); await new Promise((r) => setTimeout(r, 500)); }   // po dzwonku
+        if (bell) { chime(); await new Promise((r) => setTimeout(r, 160)); }   // po kliknięciu
         if (my !== epoch) return;
         const key = await resolveStyle(VOICE_STYLES[styleKey] ? styleKey : savedVoiceStyle());
         if (key && my === epoch) await speakSentences(text, VOICE_STYLES[key], key);

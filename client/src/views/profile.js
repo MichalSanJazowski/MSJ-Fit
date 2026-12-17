@@ -63,7 +63,7 @@ export default function profile(ctx) {
       <section class="card stack"><h2>Powiadomienia</h2>
         <label class="check"><input type="checkbox" id="pf-voice" ${voiceEnabled() ? 'checked' : ''}><span><b>Powiadomienia dźwiękowe</b><br><span class="muted small">Dzwonek i głos lektora przy nowych odznakach, awansie i „pionie od Michała”. Wyłącz, jeśli wolisz ciszę.</span></span></label>
         <div class="field"><label for="pf-narrator">Lektor</label><select class="input" id="pf-narrator">
-          ${[['auto', 'Automatycznie — przeciwna do Twojej płci'], ['female', 'Kobieta'], ['male', 'Mężczyzna']].map(([k, l]) => html`<option value="${k}" ${savedNarrator() === k ? 'selected' : ''}>${l}</option>`)}</select></div>
+          ${[['male', 'Mężczyzna (domyślnie)'], ['female', 'Kobieta'], ['auto', 'Automatycznie — przeciwna do Twojej płci']].map(([k, l]) => html`<option value="${k}" ${savedNarrator() === k ? 'selected' : ''}>${l}</option>`)}</select></div>
         <div class="field"><label>Styl głosu — posłuchaj i wybierz</label><div class="stack" id="voice-styles"><p class="small muted" data-voice-none hidden>Brak nagrań dla wybranego lektora.</p>${Object.entries(VOICE_STYLES).map(([k, s]) => html`<div class="row gap" data-style-row="${k}" hidden><button class="btn small" data-voice-style-play="${k}" aria-label="Posłuchaj: ${s.label}">▶</button>
           <label class="check" style="flex:1"><input type="radio" name="pf-voice-style" value="${k}"><span><b>${s.label}</b>${s.hint ? html`<br><span class="muted small">${s.hint}</span>` : ''}</span></label></div>`)}</div></div>
                 <div class="row gap wrap"><button class="btn small" data-voice-praise>🏋️ Komplement po treningu</button></div></section>
