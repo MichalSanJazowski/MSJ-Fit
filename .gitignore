@@ -19,3 +19,4 @@ tools/avatar-generator/.cache/
 # Źródłowe modele postaci (Meshy, ~270 MB) — do web generujemy je skryptem tools/avatar-generator/optimize-glb.js
 Body models/
 
+.neon

@@ -24,6 +24,7 @@ export function createApp() {
   // Backend nie serwuje frontendu — tylko /api/* i /healthz.
   app.get('/healthz', (req, res) => res.json({ ok: true }));
   app.use(requireProxySecret);
+  app.get('/api/healthz', (req, res) => res.json({ ok: true })); // przez przekaźnik frontendu: sprawdza też zgodność PROXY_SECRET
 
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');

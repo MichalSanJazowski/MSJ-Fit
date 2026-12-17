@@ -139,6 +139,14 @@ Framework preset Vite; build and output come from `client/vercel.json` (`npm run
 (equivalent of `client/public/_headers`) and the SPA fallback. `client/api/[...path].js` is the `/api/*` proxy (equivalent of the Cloudflare function).
 Project env vars: `API_ORIGIN` (e.g. `https://msj-fit-api.onrender.com`) and `PROXY_SECRET` (same value as on the backend); set the backend's `APP_ORIGIN` to the Vercel URL.
 
+### Backend on Vercel (instead of Render)
+
+The Express API can run as a single Vercel Function: create a **second Vercel project** from the same repo with **Root Directory** `server`
+(keep "Include source files outside of the Root Directory" enabled — the server imports `shared/`). `server/api/index.js` exports the app and
+`server/vercel.json` rewrites every path to it. Env vars: `DATABASE_URL` (Neon **pooled** string), `PROXY_SECRET`, `APP_ORIGIN` (frontend URL),
+`SESSION_SECRET` (long random string), `OFF_USER_AGENT`. Then point the frontend project's `API_ORIGIN` at this project's production URL.
+`/api/healthz` (through the frontend) confirms that the proxy secret matches.
+
 ## Disclaimer
 
 Nutrition and calorie figures are estimates and not medical advice.
