@@ -117,8 +117,7 @@ const NUM_FIELDS = [
 
 /** Formularz „Dodaj nowy produkt” (wartości na 100 g/ml). */
 export function openProductForm({ barcode = '', name = '', onCreated, onClose }) {
-  const form = el(html`<form class="stack" novalidate>
-    <div class="field"><label for="n-name">Nazwa</label><input class="input" id="n-name" name="name" required maxlength="120" value="${name}"><div class="field-error" data-e="name"></div></div>
+  const form = el(html`<div class="field"><label for="n-name">Nazwa</label><input class="input" id="n-name" name="name" required maxlength="120" value="${name}"><div class="field-error" data-e="name"></div></div>
     <div class="field"><label for="n-brand">Marka (opcjonalnie)</label><input class="input" id="n-brand" name="brand" maxlength="80"></div>
     <div class="field"><label for="n-barcode">Kod kreskowy (opcjonalnie)</label><input class="input" id="n-barcode" name="barcode" inputmode="numeric" maxlength="13" value="${barcode}"><div class="field-error" data-e="barcode"></div></div>
     <div class="field"><label>Wartości odżywcze na</label><div class="seg" role="group"><button type="button" data-unit="g" aria-pressed="true">100 g</button><button type="button" data-unit="ml" aria-pressed="false">100 ml</button></div></div>
@@ -127,7 +126,8 @@ export function openProductForm({ barcode = '', name = '', onCreated, onClose })
       <div class="field"><label for="n-servingLabel">Opis porcji</label><input class="input" id="n-servingLabel" name="servingLabel" maxlength="60" placeholder="np. 1 baton"></div></div>
     <div class="notice warn" id="n-warn" hidden>Wartości się nie zgadzają — sprawdź etykietę (kcal ≈ 4×B + 4×W + 9×T).</div>
     <div class="form-error" id="n-error" role="alert"></div>
-    <button class="btn primary block" type="submit">Zapisz produkt</button></form>`);
+    <button class="btn primary block" type="submit">Zapisz produkt</button>`, 'form', 'stack');
+  form.noValidate = true;
   let unit = 'g';
   const sheet = openSheet({ title: 'Nowy produkt', content: form, onClose });
   const val = (n) => { const v = form.elements[n].value.trim(); return v === '' ? null : parseNum(v); };
