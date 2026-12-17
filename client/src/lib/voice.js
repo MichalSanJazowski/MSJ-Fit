@@ -45,8 +45,10 @@ export const VOICE_STYLES = {
   bright: { label: 'Energiczny', gap: 100, clipRate: 1, clipLevel: 1 },
 };
 export const saveVoiceStyle = (s) => localStorage.setItem('msj.voiceStyle', s);
-/** Zapisany styl (domyślnie aksamit); gdy nie ma dla niego nagrań, announce() sięga po pierwszy dostępny. */
-export const savedVoiceStyle = () => (VOICE_STYLES[localStorage.getItem('msj.voiceStyle')] ? localStorage.getItem('msj.voiceStyle') : 'sultry');
+/** Domyślny styl lektora (gdy użytkownik nie wybrał innego). */
+export const DEFAULT_VOICE_STYLE = 'husky';
+/** Zapisany styl (domyślnie chrypka); gdy nie ma dla niego nagrań, announce() sięga po pierwszy dostępny. */
+export const savedVoiceStyle = () => (VOICE_STYLES[localStorage.getItem('msj.voiceStyle')] ? localStorage.getItem('msj.voiceStyle') : DEFAULT_VOICE_STYLE);
 
 let ctx;
 // ——— Nagrania studyjne (AI) z client/public/voice/, generowane przez tools/generate-voice.js ———

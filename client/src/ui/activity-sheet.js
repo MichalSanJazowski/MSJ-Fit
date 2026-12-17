@@ -7,6 +7,9 @@ import { fmt, fmtDate } from '../lib/format.js';
 import { ACTIVITY_TYPES, activityType, estimateKcal, paceLabel } from '@shared/activity.js';
 import { announce, pickPraise } from '../lib/voice.js';
 
+/** Rodzaje aktywności bez dystansu (trening siłowy): pole „Dystans” jest ukryte i nie zapisujemy go. */
+const NO_DISTANCE = new Set(['strength']);
+
 async function praiseWorkout(type) { announce(await pickPraise(type), { queue: true }); }
 
 const num = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
@@ -27,8 +30,8 @@ export function openActivitySheet(activity = null, { date = store.selectedDate, 
       <div class="field"><label for="ac-date">Data</label><input class="input" id="ac-date" type="date" value="${a.date}" ${readOnly ? 'disabled' : ''}></div>
       <div class="field"><label for="ac-dur">Czas (min)</label><input class="input" id="ac-dur" type="number" inputmode="decimal" min="1" max="1440" value="${a.durationMin ?? ''}" ${readOnly ? 'disabled' : ''}></div>
     </div>
-    <div class="grid2">
-      <div class="field"><label for="ac-dist">Dystans (km)</label><input class="input" id="ac-dist" type="number" inputmode="decimal" min="0" step="0.01" value="${a.distanceKm ?? ''}" ${readOnly ? 'disabled' : ''}></div>
+    <div class="grid2" id="ac-dist-row">
+      <div class="field" id="ac-dist-field"><label for="ac-dist">Dystans (km)</label><input class="input" id="ac-dist" type="number" inputmode="decimal" min="0" step="0.01" value="${a.distanceKm ?? ''}" ${readOnly ? 'disabled' : ''}></div>
       <div class="field"><label for="ac-hr">Śr. tętno (opcjonalnie)</label><input class="input" id="ac-hr" type="number" inputmode="numeric" min="20" max="260" value="${a.avgHr ?? ''}" ${readOnly ? 'disabled' : ''}></div>
     </div>
     <div class="field"><label for="ac-kcal">Spalone kalorie (kcal)</label>
@@ -47,7 +50,15 @@ export function openActivitySheet(activity = null, { date = store.selectedDate, 
     $('#ac-est', body).textContent = mins ? `Zostaw puste, a policzymy ok. ${fmt.int(est)} kcal (MET × ${fmt.int(weight)} kg × czas).` : '';
   };
   estimate();
+  /** Ukrywa dystans dla treningu siłowego; tętno zajmuje wtedy całą szerokość. */
+  const syncDistance = () => {
+    const hide = NO_DISTANCE.has($('#ac-type', body).value);
+    $('#ac-dist-field', body).hidden = hide;
+    $('#ac-dist-row', body).style.gridTemplateColumns = hide ? '1fr' : '';
+  };
+  syncDistance();
   body.addEventListener('input', (e) => { if (e.target.id === 'ac-dur' || e.target.id === 'ac-type') estimate(); });
+  body.addEventListener('change', (e) => { if (e.target.id === 'ac-type') syncDistance(); });
 
   const sheet = openSheet({ title: activity ? (readOnly ? a.name : 'Edytuj aktywność') : 'Dodaj aktywność', content: body });
   const done = () => { sheet.close(); onChange?.(); };
@@ -63,7 +74,7 @@ export function openActivitySheet(activity = null, { date = store.selectedDate, 
       date: $('#ac-date', body).value, type,
       name: $('#ac-name', body).value.trim() || activityType(type).label,
       durationMin: num($('#ac-dur', body).value),
-      distanceKm: num($('#ac-dist', body).value),
+      distanceKm: NO_DISTANCE.has(type) ? null : num($('#ac-dist', body).value),
       caloriesKcal: num($('#ac-kcal', body).value),
       avgHr: num($('#ac-hr', body).value) != null ? Math.round(num($('#ac-hr', body).value)) : null,
     };
